@@ -24,7 +24,7 @@ This replaces the earlier hand-written order (metadata, `scripts`, `exports`,
   "scripts": { "docs": "eslint-doc-generator" },
   "exports": { ".": "./dist/index.js" },
   "imports": { "#helpers": "./src/helpers/index.ts" },
-  "devDependencies": { "vite-plus": "^1.1.0" },
+  "devDependencies": { "vite-plus": "1.2.0" },
   "dependencies": {},
 }
 ```
@@ -37,7 +37,8 @@ the same file; see [[imports-aliases-barrels]].
 - **Standard fields only.** `engines` has only `node` (never `engines.bun`).
   A tool-owned key (`eslint-doc-generator`) is allowed only because the tool
   reads nothing else and no other config file is allowed.
-- **No `packageManager`.** npm is detected from `package-lock.json`.
+- **No `packageManager`.** The package manager is detected from
+  `pnpm-lock.yaml`.
 - **No `peerDependencies`, ever** (user preference, 2026-10-14). If something
   is needed at runtime, it goes in `dependencies`.
 - **`dependencies`** = what runs or is type-referenced at runtime by consumers
@@ -47,5 +48,5 @@ the same file; see [[imports-aliases-barrels]].
   `@typescript-eslint/parser`, `eslint-doc-generator`, `@types/node`. ESLint is a devDependency only; plugins need
   nothing from it at runtime.
 
-Refresh the lockfile with `npm install` (or `npm install
---package-lock-only` for a version bump) and commit it with the change.
+Refresh the lockfile with `vp install` (or `vp install --lockfile-only`
+for a version bump) and commit it with the change.
