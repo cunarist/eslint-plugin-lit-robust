@@ -24,7 +24,7 @@ This replaces the earlier hand-written order (metadata, `scripts`, `exports`,
   "scripts": { "docs": "eslint-doc-generator" },
   "exports": { ".": "./dist/index.js" },
   "imports": { "#helpers": "./src/helpers/index.ts" },
-  "devDependencies": { "vite-plus": "1.2.0" },
+  "devDependencies": { "vite-plus": "^1.1.0" },
   "dependencies": {},
 }
 ```
