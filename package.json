@@ -43,7 +43,7 @@
     "parse5": "^8.0.1"
   },
   "devDependencies": {
-    "@lit/reactive-element": "2.1.2",
+    "@lit/reactive-element": "^2.1.2",
     "@types/node": "^22.20.5",
     "@typescript-eslint/parser": "^8.71.1",
     "@typescript-eslint/types": "^8.71.1",
