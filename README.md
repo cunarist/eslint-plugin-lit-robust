@@ -41,9 +41,9 @@ A few more quiet ones it spots:
 
 ```sh
 # ESLint 9+
-npm install --save-dev eslint eslint-plugin-lit-robust typescript-eslint jiti
+vp add -D eslint eslint-plugin-lit-robust typescript-eslint jiti
 # Oxlint, through Vite+
-npm install --save-dev vite-plus eslint-plugin-lit-robust
+vp add -D vite-plus eslint-plugin-lit-robust
 ```
 
 Requires Node.js 22.18+, and `lit` installed where the linted code is.
