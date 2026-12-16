@@ -51,7 +51,7 @@
     "eslint-doc-generator": "^3.7.1",
     "eslint-plugin-explicit-types": "^0.7.0",
     "lit": "^3.3.3",
-    "vite-plus": "1.2.0"
+    "vite-plus": "^1.1.0"
   },
   "peerDependencies": {
     "eslint": ">=9"
