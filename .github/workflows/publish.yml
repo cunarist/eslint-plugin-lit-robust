@@ -26,7 +26,7 @@ jobs:
           ref: ${{ github.event.release.tag_name }} # the released tag, nothing newer
       - uses: voidzero-dev/setup-vp@v1.21.2
         with:
-          node-version: "24" # npm 11, which trusted publishing needs
+          node-version: "24" # a current Node.js for vp
           cache: false # never reuse a cache for a release build
           # Writes an .npmrc that reads its token from NODE_AUTH_TOKEN.
           registry-url: "https://registry.npmjs.org"
@@ -34,7 +34,7 @@ jobs:
         env:
           TAG: ${{ github.event.release.tag_name }}
         run: |
-          version="$(npm pkg get version | tr -d '"')"
+          version="$(jq -r .version package.json)"
           if [ "$TAG" != "v$version" ]; then
             echo "::error::Release tag $TAG does not match package.json version $version"
             exit 1
@@ -44,9 +44,12 @@ jobs:
       # The first release authenticates with the NPM_TOKEN repo secret, since
       # npm allows a trusted publisher only on an existing package. Once
       # trusted publishing is set up and the secret is deleted, the token is
-      # empty and npm publishes through OIDC (id-token: write) instead.
+      # empty and pnpm publishes through OIDC (id-token: write) instead. pnpm
+      # supports npm trusted publishing and provenance, see
+      # https://pnpm.io/cli/publish#--provenance. The checkout is a detached
+      # tag, so the branch git checks are skipped.
       - name: Publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           DIST_TAG: ${{ github.event.release.prerelease && 'next' || 'latest' }}
-        run: npm publish --access public --provenance --tag "$DIST_TAG"
+        run: vp pm publish --no-git-checks --access public --provenance --tag "$DIST_TAG"
