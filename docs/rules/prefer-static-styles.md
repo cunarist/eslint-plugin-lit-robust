@@ -1,6 +1,6 @@
 # lit-robust/prefer-static-styles
 
-📝 Enforce `static styles` over `<style>` elements in templates.
+📝 Enforce declarative stylesheets in Lit templates and scripts.
 
 💼 This rule is enabled in the 🧩 `core` [config](https://github.com/cunarist/eslint-plugin-lit-robust#configs-and-rules).
 
@@ -13,11 +13,13 @@ Lit evaluates these styles once per class and applies them to each
 instance's shadow root. See [Lit styles](https://lit.dev/docs/components/styles/).
 
 This rule reports the opening `<style>` tag in Lit's `html` and `svg`
-templates. It allows `style=` bindings and direct element styling.
-Stylesheets installed through DOM APIs fall outside the template check.
-For component CSS, prefer `static styles` over inserting a node with
-`document.createElement("style")` or installing a constructed stylesheet
-through `adoptedStyleSheets`.
+templates. Across all linted files, it also flags direct calls to
+`new CSSStyleSheet()` and `document.createElement("style")`, including
+qualified browser globals such as `window.document`. Use a dedicated
+`.css` file or a `<style>` element in plain HTML for shared CSS outside Lit.
+
+The rule allows `style=` bindings and direct element styling. Its coverage
+is limited to direct calls with statically written names.
 
 Examples of **incorrect** code for this rule:
 
@@ -69,7 +71,14 @@ class Card extends LitElement {
 A direct property assignment such as `element.style.width = "12rem"` is also
 allowed for a value that belongs to a single element.
 
+These calls are also **incorrect**, including in standalone utility modules.
+
+```ts
+const sheet = new CSSStyleSheet();
+const style = document.createElement("style");
+```
+
 ## When Not To Use It
 
-If a component renders without a shadow root, `static styles` does not apply
-and a `<style>` element may be the only way to scope its rules.
+Disable this rule in files that intentionally create stylesheets at
+runtime, such as browser test fixtures or stylesheet tooling.
