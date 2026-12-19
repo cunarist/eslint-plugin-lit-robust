@@ -8,17 +8,16 @@
 
 ## Rule Details
 
-Styles written in the template are part of the rendered markup, so the browser
-re-parses them for every instance of the component instead of once for the
-class. A `static styles` member compiles to a single constructable stylesheet
-that every instance adopts, which is both faster and the only form Lit can share
-across shadow roots.
+Use `static styles` with Lit's `css` tag for shared component CSS.
+Lit evaluates these styles once per class and applies them to each
+instance's shadow root. See [Lit styles](https://lit.dev/docs/components/styles/).
 
-- The template is parsed as HTML, so the word "style" in text content or a
-  `style=` attribute binding does not trigger the rule. Only a real `<style>`
-  element does.
-- The report highlights the opening `<style>` tag, not the whole element.
-- Only Lit's `html` and `svg` tagged templates are checked.
+This rule reports the opening `<style>` tag in Lit's `html` and `svg`
+templates. It allows `style=` bindings and direct element styling.
+Stylesheets installed through DOM APIs fall outside the template check.
+For component CSS, prefer `static styles` over inserting a node with
+`document.createElement("style")` or installing a constructed stylesheet
+through `adoptedStyleSheets`.
 
 Examples of **incorrect** code for this rule:
 
@@ -39,25 +38,36 @@ class Card extends LitElement {
 }
 ```
 
+For discrete states, use a class or a host attribute and define its styles
+in `static styles`. For a value that varies per instance, put the CSS in
+`static styles` and set a custom property on the element.
+
 Examples of **correct** code for this rule:
 
 ```ts
 class Card extends LitElement {
   static styles = css`
+    :host([expanded]) {
+      outline: 2px solid currentColor;
+    }
+
     p {
-      color: red;
+      color: var(--card-color, red);
     }
   `;
 
+  setColor(color: string) {
+    this.style.setProperty("--card-color", color);
+  }
+
   render() {
-    return html`
-      <div>
-        <p>hi</p>
-      </div>
-    `;
+    return html`<p>hi</p>`;
   }
 }
 ```
+
+A direct property assignment such as `element.style.width = "12rem"` is also
+allowed for a value that belongs to a single element.
 
 ## When Not To Use It
 
