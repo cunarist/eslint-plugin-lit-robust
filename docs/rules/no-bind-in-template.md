@@ -19,9 +19,13 @@ component, so `@click=${this.onClick}` already runs `onClick` with the right
 listener each time and removes and re-adds it.
 
 This rule reports an event binding whose value is a `.bind(...)` call on a
-member of `this`. Only `.bind(this)` is fixed, by dropping the call. A bind
-with extra arguments, such as `.bind(this, id)`, is reported without a fix,
-since dropping it would lose those arguments.
+member of `this`. Only `.bind(this)` is fixed, by dropping the call. Two other
+binds are reported without a fix.
+
+- `.bind(this, id)` also binds arguments, which dropping the call would lose.
+  Use an arrow that passes them.
+- `.bind(other)` and `.bind()` set a different `this` than the host Lit would
+  use. If that is intended, call the method explicitly in an arrow.
 
 Examples of **incorrect** code for this rule:
 

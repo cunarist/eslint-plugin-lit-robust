@@ -16,9 +16,16 @@ import {
 interface BoundMethod {
   /** The `this.method` member that is bound. */
   method: TSESTree.MemberExpression;
-  /** Whether `this` is the only argument, so dropping the bind changes nothing. */
-  onlyThis: boolean;
+  /** What the bind sets, which decides the message and whether it is fixed. */
+  kind: "host" | "extra" | "receiver";
 }
+
+/** The message each kind of bind is reported with. */
+const MESSAGE_IDS = {
+  host: "bind",
+  extra: "bindArguments",
+  receiver: "bindReceiver",
+} as const;
 
 /** The method a call binds, or null when the call is not `this.member.bind(...)`. */
 function boundMethod(call: TSESTree.CallExpression): BoundMethod | null {
@@ -43,7 +50,10 @@ function boundMethod(call: TSESTree.CallExpression): BoundMethod | null {
     return null;
   }
   const [first] = call.arguments;
-  return { method, onlyThis: call.arguments.length === 1 && first?.type === "ThisExpression" };
+  if (first?.type !== "ThisExpression") {
+    return { method, kind: "receiver" };
+  }
+  return { method, kind: call.arguments.length === 1 ? "host" : "extra" };
 }
 
 /**
@@ -69,6 +79,8 @@ export const noBindInTemplateRule: LitRule = {
       bind: "Unexpected `.bind` in `@{{event}}`. Lit already calls the listener with `this` as the host, so bind `{{method}}` directly.",
       bindArguments:
         "Unexpected `.bind` in `@{{event}}`. Lit already calls the listener with `this` as the host, so only the extra arguments need binding. Use an arrow that passes them to `{{method}}`.",
+      bindReceiver:
+        "Unexpected `.bind` in `@{{event}}`. It sets a different `this` than the host Lit would use. If that is intended, call `{{method}}` explicitly in an arrow.",
     },
   },
   create(context) {
@@ -97,11 +109,11 @@ export const noBindInTemplateRule: LitRule = {
             const method = context.sourceCode.text.slice(...bound.method.range);
             context.report({
               node: call,
-              messageId: bound.onlyThis ? "bind" : "bindArguments",
+              messageId: MESSAGE_IDS[bound.kind],
               data: { event: attribute.name.slice(1), method },
-              // Extra bound arguments are reported only, since dropping the
-              // call would lose them.
-              fix: bound.onlyThis ? (fixer) => fixer.replaceText(call, method) : null,
+              // Extra bound arguments or another `this` are reported only,
+              // since dropping the call would change the call.
+              fix: bound.kind === "host" ? (fixer) => fixer.replaceText(call, method) : null,
             });
           }
         });

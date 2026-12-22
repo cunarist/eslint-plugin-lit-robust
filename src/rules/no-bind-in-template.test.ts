@@ -68,21 +68,28 @@ testRule("no-bind-in-template", noBindInTemplateRule, {
       errors: [{ messageId: "bind" }],
     },
 
-    // reports a bind with extra arguments without a fix
+    // reports a bind of this with extra arguments without a fix
     {
       code: inClass("<button @click=${this.onClick.bind(this, 1)}></button>"),
       output: null,
       errors: [{ messageId: "bindArguments", data: { event: "click", method: "this.onClick" } }],
     },
+
+    // reports a bind to another this, or none, without a fix
     {
       code: inClass("<button @click=${this.onClick.bind(other)}></button>"),
       output: null,
-      errors: [{ messageId: "bindArguments" }],
+      errors: [{ messageId: "bindReceiver", data: { event: "click", method: "this.onClick" } }],
+    },
+    {
+      code: inClass("<button @click=${this.onClick.bind(other, 1)}></button>"),
+      output: null,
+      errors: [{ messageId: "bindReceiver" }],
     },
     {
       code: inClass("<button @click=${this.onClick.bind()}></button>"),
       output: null,
-      errors: [{ messageId: "bindArguments" }],
+      errors: [{ messageId: "bindReceiver" }],
     },
 
     // reports each bind on an element, fixing only the plain ones
