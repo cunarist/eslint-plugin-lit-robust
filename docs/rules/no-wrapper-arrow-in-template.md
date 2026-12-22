@@ -20,8 +20,8 @@ creates a new closure on every render, so Lit sees a different listener each
 time and removes and re-adds it.
 
 This rule reports an event binding whose value is an arrow that only calls a
-method on `this`, with no arguments or with its single parameter passed as the
-only argument. It does not report arrows that add or reorder arguments, call
+method on `this`, either with its single parameter passed as the only argument
+or with no parameters and no arguments. It does not report arrows that add or reorder arguments, call
 something other than `this`, use `await`, or do more than one thing.
 
 Examples of **incorrect** code for this rule:
@@ -51,9 +51,14 @@ class A extends LitElement {
 }
 ```
 
-The fix replaces the arrow with the method reference.
+Only the wrapper that passes the event on, such as `(e) => this.m(e)`, is
+fixed, by replacing the arrow with the method reference. A wrapper with no
+parameters, such as `() => this.toggle()`, is reported without a fix. Binding
+`this.toggle` directly would make Lit pass the event as its first argument,
+so a method like `toggle(force?: boolean)` would receive a truthy `force`.
+Check the method's parameters, then bind it by hand.
 
 ## When Not To Use It
 
-Turn it off if a listener must not receive the event object. A zero-argument
-wrapper hides the event from the method, while the bound method receives it.
+Turn it off if a listener must not receive the event object. A wrapper with no
+parameters hides the event from the method, while the bound method receives it.

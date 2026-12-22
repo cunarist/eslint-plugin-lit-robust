@@ -14,8 +14,10 @@ import {
 
 /** A call on `this` that an arrow does nothing but forward to. */
 interface Forwarded {
-  /** The `this.method` callee, which replaces the whole arrow. */
+  /** The `this.method` callee, which replaces the whole arrow when it is fixed. */
   callee: TSESTree.MemberExpression;
+  /** Whether the arrow takes the event and passes it on, so binding the method changes nothing. */
+  passesEvent: boolean;
 }
 
 /** The call an arrow's body is made of, when it holds nothing else. */
@@ -70,7 +72,7 @@ function forwardedMethod(arrow: TSESTree.ArrowFunctionExpression): Forwarded | n
   ) {
     return null;
   }
-  return { callee };
+  return { callee, passesEvent: arrow.params.length === 1 };
 }
 
 /**
@@ -80,7 +82,9 @@ function forwardedMethod(arrow: TSESTree.ArrowFunctionExpression): Forwarded | n
  * Lit calls a declarative event listener with `this` set to the host
  * (`options.host` in lit-html), so `@click=${this.onClick}` already runs with
  * the right `this`. The wrapper only allocates a new closure on every render,
- * which makes Lit swap the listener each time.
+ * which makes Lit swap the listener each time. Only a wrapper that already
+ * passes the event on is fixed, because binding a zero-parameter wrapper's
+ * method would hand it the event as a new first argument.
  */
 export const noWrapperArrowInTemplateRule: LitRule = {
   meta: {
@@ -93,7 +97,9 @@ export const noWrapperArrowInTemplateRule: LitRule = {
     schema: [],
     messages: {
       wrapper:
-        "Unexpected wrapper arrow in `@{{event}}`; Lit already calls the listener with `this` as the host, so bind `{{method}}` directly.",
+        "Unexpected wrapper arrow in `@{{event}}`. Lit already calls the listener with `this` as the host, so bind `{{method}}` directly.",
+      dropsEvent:
+        "Unexpected wrapper arrow in `@{{event}}`. Lit already calls the listener with `this` as the host, but binding `{{method}}` directly would pass it the event as its first argument. Check that the method accepts that, then bind it directly.",
     },
   },
   create(context) {
@@ -122,9 +128,11 @@ export const noWrapperArrowInTemplateRule: LitRule = {
             const method = context.sourceCode.text.slice(...forwarded.callee.range);
             context.report({
               node: arrow,
-              messageId: "wrapper",
+              messageId: forwarded.passesEvent ? "wrapper" : "dropsEvent",
               data: { event: attribute.name.slice(1), method },
-              fix: (fixer) => fixer.replaceText(arrow, method),
+              // A wrapper that drops the event is reported only, since the
+              // method would start receiving an argument it never got.
+              fix: forwarded.passesEvent ? (fixer) => fixer.replaceText(arrow, method) : null,
             });
           }
         });

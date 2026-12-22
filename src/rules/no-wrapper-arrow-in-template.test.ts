@@ -52,13 +52,14 @@ testRule("no-wrapper-arrow-in-template", noWrapperArrowInTemplateRule, {
     `${LIT}class A extends LitElement { render() { return other\`<b @click=\${() => this.go()}></b>\`; } }`,
   ],
   invalid: [
-    // rejects a zero-argument forward, highlighting the arrow, and binds the method
+    // rejects a zero-parameter forward, highlighting the arrow, and leaves it
+    // unfixed because the method would start receiving the event
     {
       code: highlightCode,
-      output: inClass("<button @click=${this.#onClick}></button>"),
+      output: null,
       errors: [
         {
-          messageId: "wrapper",
+          messageId: "dropsEvent",
           data: { event: "click", method: "this.#onClick" },
           ...spanOf(highlightCode, "() => this.#onClick()"),
         },
@@ -85,8 +86,13 @@ testRule("no-wrapper-arrow-in-template", noWrapperArrowInTemplateRule, {
     },
     {
       code: inClass("<button @click=${() => { this.onClick(); }}></button>"),
-      output: inClass("<button @click=${this.onClick}></button>"),
-      errors: [{ messageId: "wrapper" }],
+      output: null,
+      errors: [{ messageId: "dropsEvent" }],
+    },
+    {
+      code: inClass("<button @click=${() => this.toggle()}></button>"),
+      output: null,
+      errors: [{ messageId: "dropsEvent", data: { event: "click", method: "this.toggle" } }],
     },
     {
       code: inClass("<button @click=${(e) => { return this.onClick(e); }}></button>"),
@@ -94,11 +100,12 @@ testRule("no-wrapper-arrow-in-template", noWrapperArrowInTemplateRule, {
       errors: [{ messageId: "wrapper" }],
     },
 
-    // rejects a quoted binding and reports each wrapper on an element
+    // rejects a quoted binding and reports each wrapper on an element, fixing
+    // only the one that passes the event on
     {
-      code: inClass('<button @click="${() => this.a()}" @focus=${() => this.b()}></button>'),
-      output: inClass('<button @click="${this.a}" @focus=${this.b}></button>'),
-      errors: [{ messageId: "wrapper" }, { messageId: "wrapper" }],
+      code: inClass('<button @click="${(e) => this.a(e)}" @focus=${() => this.b()}></button>'),
+      output: inClass('<button @click="${this.a}" @focus=${() => this.b()}></button>'),
+      errors: [{ messageId: "wrapper" }, { messageId: "dropsEvent" }],
     },
   ],
 });
