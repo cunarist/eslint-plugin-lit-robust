@@ -166,6 +166,8 @@ const rules: DummyRuleMap = {
   "unicorn/numeric-separators-style": "off",
   // Loops skip items with `continue`.
   "no-continue": "off",
+  // Off, a duplicate of import-structure/no-duplicate-import-source used across our repos.
+  "eslint/no-duplicate-imports": "off",
 };
 
 /** Rules for Node code: `vite.config.ts` and `scripts/`. */
