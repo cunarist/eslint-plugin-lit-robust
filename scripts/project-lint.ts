@@ -56,6 +56,7 @@ const rules: DummyRuleMap = {
   // Limits set to the smallest values the current code passes.
   "max-statements": ["error", { max: 25 }],
   "max-params": ["error", { max: 4 }],
+  complexity: "error",
   "unicorn/max-nested-calls": ["error", { max: 4 }],
   "one-var": ["error", "never"],
   "no-use-before-define": ["error", { functions: false }],
