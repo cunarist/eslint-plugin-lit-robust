@@ -88,6 +88,7 @@ const STRICT: string[] = [
   "no-property-assignment-in-constructor",
   "no-string-context-key",
   "no-update-complete",
+  "no-wrapper-arrow-in-template",
   "prefer-context-decorators",
   "prefer-decorators",
   "require-custom-element-registration",
