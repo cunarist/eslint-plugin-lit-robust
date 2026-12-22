@@ -8,7 +8,7 @@ and follow it before reasoning or responding.
 ## Project
 
 - **eslint-plugin-lit-robust**: lint rules for Lit web components. One
-  ESLint plugin that also runs under Oxlint. Namespace `lit-robust`, 84
+  ESLint plugin that also runs under Oxlint. Namespace `lit-robust`, 85
   rules in five presets (`core`, `strict`, `dom-ref`, `reactive-controller`,
   `naming`).
 - The package's only export is the default one, the plugin. Configs live at
@@ -19,7 +19,7 @@ and follow it before reasoning or responding.
 - Ported from the Deno package `jsr:@cunarist/deno-lint-plugin-lit`. The
   published plugin keeps all 82 of its rules, same names and behavior; flag
   anything that cannot be 1:1 to the user. Rules added since the port
-  (`no-render-root-escape`, `no-wrapper-arrow-in-template`) need the user's approval and are listed in
+  (`no-render-root-escape`, `no-bind-in-template`, `no-wrapper-arrow-in-template`) need the user's approval and are listed in
   `ADDED_GROUPS` in `tests/configs.test.ts`.
   Status and open questions: `port-from-deno`.
 

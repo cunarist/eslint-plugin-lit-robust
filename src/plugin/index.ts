@@ -81,6 +81,7 @@ const CORE: string[] = [
  */
 const STRICT: string[] = [
   "directive-allowlist",
+  "no-bind-in-template",
   "no-boolean-property-default-true",
   "no-event-target-subclass",
   "no-light-dom",
