@@ -55,7 +55,7 @@ const oxlintTester = new OxlintRuleTester({
 
 /** Runs Oxlint's tester on an ESLint rule, through `Reflect.apply`'s untyped arguments. */
 function runOxlint(name: string, rule: RuleDefinition, cases: OxlintRuleTester.TestCases): void {
-  Reflect.apply(oxlintTester.run.bind(oxlintTester), undefined, [name, rule, cases]);
+  Reflect.apply(oxlintTester.run, oxlintTester, [name, rule, cases]);
 }
 
 /**
