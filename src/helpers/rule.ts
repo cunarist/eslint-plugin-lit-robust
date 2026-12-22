@@ -2,6 +2,7 @@ import type {
   LanguageOptions,
   Position,
   RuleDefinition,
+  RuleDefinitionTypeOptions,
   RuleVisitor,
   TextSourceCode,
 } from "@eslint/core";
@@ -68,10 +69,10 @@ export interface LitSourceCode extends TextSourceCode {
  * node parameter itself. The type-aware `no-unsafe-*` lint rules in
  * `vite.config.ts` catch a parameter left as `any`.
  */
-export interface LitRuleTypes {
+export interface LitRuleTypes extends RuleDefinitionTypeOptions {
   LangOptions: LanguageOptions;
   Code: LitSourceCode;
-  RuleOptions: [];
+  RuleOptions: never[];
   Visitor: RuleVisitor;
   Node: TSESTree.Node;
   MessageIds: string;
