@@ -65,6 +65,7 @@ import { noUnsafeHtmlRule } from "./no-unsafe-html.ts";
 import { noUpdateCompleteRule } from "./no-update-complete.ts";
 import { noUselessTemplateLiteralsRule } from "./no-useless-template-literals.ts";
 import { noValueAttributeRule } from "./no-value-attribute.ts";
+import { noWrapperArrowInTemplateRule } from "./no-wrapper-arrow-in-template.ts";
 import { pairedLifecycleRule } from "./paired-lifecycle.ts";
 import { preferContextDecoratorsRule } from "./prefer-context-decorators.ts";
 import { preferCreateRefRule } from "./prefer-create-ref.ts";
@@ -156,6 +157,7 @@ export const rules = new Map<string, LitRule>([
   ["no-update-complete", noUpdateCompleteRule],
   ["no-useless-template-literals", noUselessTemplateLiteralsRule],
   ["no-value-attribute", noValueAttributeRule],
+  ["no-wrapper-arrow-in-template", noWrapperArrowInTemplateRule],
   ["paired-lifecycle", pairedLifecycleRule],
   ["prefer-context-decorators", preferContextDecoratorsRule],
   ["prefer-create-ref", preferCreateRefRule],
