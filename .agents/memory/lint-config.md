@@ -76,7 +76,7 @@ export const projectOverrides: OxlintOverride[] = [
   ellipsis), and the hugoalh ports `no-duplicate-interfaces`,
   `no-duplicate-typeofs`, `no-duplicate-types`, `no-empty-yield`,
   `no-modifier-private`, `no-nan` (no `NaN` sentinels: use `null`),
-  `no-unsafe-number`, `no-useless-continue`, `no-useless-type`. They are
+  `no-unsafe-number`, `no-useless-continue`. They are
   copied from `cunarist/eslint-plugin-explicit-types`, retyped for
   `LitRuleTypes`. hugoalh's `no-enum` comes from `explicit-types/no-enum`
   (`eslint-plugin-explicit-types` devDependency, loaded as a `jsPlugins`

@@ -18,7 +18,6 @@ import {
   noDuplicateInterfacesRule,
   noDuplicateTypesRule,
   noModifierPrivateRule,
-  noUselessTypeRule,
 } from "./project-lint-hugoalh-types.ts";
 import {
   noDuplicateTypeofsRule,
@@ -77,7 +76,6 @@ const rules: DummyRuleMap = {
   "project/no-nan": "error",
   "project/no-unsafe-number": "error",
   "project/no-useless-continue": "error",
-  "project/no-useless-type": "error",
   // hugoalh's `no-enum`, from explicit-types alone: its other rules target
   // app code, not this plugin's AST-typed sources.
   "explicit-types/no-enum": "error",
@@ -168,6 +166,8 @@ const rules: DummyRuleMap = {
   "unicorn/numeric-separators-style": "off",
   // Loops skip items with `continue`.
   "no-continue": "off",
+  // Off, a duplicate of import-structure/no-duplicate-import-source used across our repos.
+  "eslint/no-duplicate-imports": "off",
 };
 
 /** Rules for Node code: `vite.config.ts` and `scripts/`. */
@@ -210,7 +210,6 @@ const plugin = {
     "no-nan": noNanRule,
     "no-unsafe-number": noUnsafeNumberRule,
     "no-useless-continue": noUselessContinueRule,
-    "no-useless-type": noUselessTypeRule,
   },
   configs: { project: { rules } },
 };
