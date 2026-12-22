@@ -114,6 +114,8 @@ const rules: DummyRuleMap = {
   "unicorn/import-style": "off",
   // Collides with the AST node `type` enum, imported only as a type.
   "typescript/no-unsafe-enum-comparison": "off",
+  // Lit and DOM code passes methods as handlers, and the team chose plain methods over arrow fields.
+  "typescript/unbound-method": "off",
   // Collides with `unicorn/prefer-ternary`.
   "no-ternary": "off",
   // Collides with the Node target, which has `async`/`await`.
