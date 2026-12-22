@@ -19,6 +19,7 @@ import { noArrayMutationWithoutReassignRule } from "./no-array-mutation-without-
 import { noAsyncLifecycleRule } from "./no-async-lifecycle.ts";
 import { noAsyncRenderRule } from "./no-async-render.ts";
 import { noAttributePropertyBindingConflictRule } from "./no-attribute-property-binding-conflict.ts";
+import { noBindInTemplateRule } from "./no-bind-in-template.ts";
 import { noBooleanPropertyDefaultTrueRule } from "./no-boolean-property-default-true.ts";
 import { noCamelcaseAttributeRule } from "./no-camelcase-attribute.ts";
 import { noClassfieldShadowingRule } from "./no-classfield-shadowing.ts";
@@ -111,6 +112,7 @@ export const rules = new Map<string, LitRule>([
   ["no-async-lifecycle", noAsyncLifecycleRule],
   ["no-async-render", noAsyncRenderRule],
   ["no-attribute-property-binding-conflict", noAttributePropertyBindingConflictRule],
+  ["no-bind-in-template", noBindInTemplateRule],
   ["no-boolean-property-default-true", noBooleanPropertyDefaultTrueRule],
   ["no-camelcase-attribute", noCamelcaseAttributeRule],
   ["no-classfield-shadowing", noClassfieldShadowingRule],
