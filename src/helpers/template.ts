@@ -90,13 +90,13 @@ interface Substitution {
 
 /** The segments of a template, with the source offset to fall back on outside them. */
 interface SegmentMap {
-  segments: readonly Segment[];
+  segments: Segment[];
   /** Where the template literal starts, for an offset no segment covers. */
   fallback: number;
 }
 
 /** Joins a template's quasis with binding placeholders, recording each segment. */
-function substitute(quasis: readonly TSESTree.TemplateElement[]): Substitution {
+function substitute(quasis: TSESTree.TemplateElement[]): Substitution {
   const segments: Segment[] = [];
   let text = "";
 
@@ -130,7 +130,7 @@ function substitute(quasis: readonly TSESTree.TemplateElement[]): Substitution {
 }
 
 /** The segment covering an offset in the substituted text, or null. */
-function segmentAt(segments: readonly Segment[], offset: number): Segment | null {
+function segmentAt(segments: Segment[], offset: number): Segment | null {
   return (
     segments.find(
       (segment) => offset >= segment.textStart && offset < segment.textStart + segment.length,

@@ -24,7 +24,7 @@ import { realPath } from "./modules.ts";
 export const SOURCE_EXTENSION: RegExp = /\.[cm]?ts$/u;
 
 /** What TypeScript leaves out of a program when `exclude` is not set. */
-const DEFAULT_EXCLUDE: readonly string[] = ["node_modules", "bower_components", "jspm_packages"];
+const DEFAULT_EXCLUDE: string[] = ["node_modules", "bower_components", "jspm_packages"];
 
 /** The directory holding the nearest `tsconfig.json`, else `package.json`. */
 export function projectRoot(fromPath: string): string | null {
@@ -238,7 +238,7 @@ export function isUnchanged(versions: ReadonlyMap<string, number>): boolean {
  * The project's own source files, as TypeScript would select them. The same
  * array is returned for as long as the listing is current.
  */
-export function projectFiles(root: string): readonly string[] {
+export function projectFiles(root: string): string[] {
   const cached = listings.get(root);
   if (cached !== undefined && !cached.racy && isUnchanged(cached.versions)) {
     return cached.files;

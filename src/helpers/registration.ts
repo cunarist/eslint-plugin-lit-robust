@@ -55,7 +55,7 @@ function isCustomTag(tag: string | null): tag is string {
 
 /** The registering file of every tag, and what that answer was built from. */
 interface RegistrationIndex {
-  files: readonly string[];
+  files: string[];
   versions: Map<string, number>;
   registrations: Map<string, string>;
 }
@@ -64,7 +64,7 @@ interface RegistrationIndex {
 const indexes = new Map<string, RegistrationIndex>();
 
 /** Whether an index still describes the files it was built from. */
-function isCurrent(index: RegistrationIndex, files: readonly string[]): boolean {
+function isCurrent(index: RegistrationIndex, files: string[]): boolean {
   const sameFiles =
     files === index.files ||
     (files.length === index.files.length && files.every((file, at) => file === index.files[at]));
@@ -95,7 +95,7 @@ export function registrationIndex(fromPath: string): ReadonlyMap<string, string>
  * Collects every registration in the project's files and in the declaration
  * files they reach through imports, which is where packages declare theirs.
  */
-function buildIndex(files: readonly string[]): RegistrationIndex {
+function buildIndex(files: string[]): RegistrationIndex {
   const registrations = new Map<string, string>();
   const versions = new Map<string, number>();
   const pending = [...files];

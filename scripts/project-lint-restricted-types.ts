@@ -1,0 +1,52 @@
+/**
+ * `project/restricted-types`, a repo-local rule of the `project` plugin in
+ * `scripts/project-lint.ts`.
+ *
+ * @module
+ */
+
+import type { TSESTree } from "@typescript-eslint/types";
+
+import type { ProjectRule } from "./project-lint-types.ts";
+
+/** A node that can carry the `readonly` modifier. */
+type ReadonlyCarrier =
+  | TSESTree.PropertyDefinition
+  | TSESTree.TSAbstractPropertyDefinition
+  | TSESTree.TSIndexSignature
+  | TSESTree.TSParameterProperty
+  | TSESTree.TSPropertySignature;
+
+/** `restricted-types` - bans the `readonly` modifier and type operator. */
+export const restrictedTypesRule: ProjectRule = {
+  meta: {
+    type: "suggestion",
+    docs: { description: "Disallow the readonly keyword" },
+    schema: [],
+    messages: { readonly: "Do not use the readonly keyword." },
+  },
+  create(context) {
+    function checkModifier(node: ReadonlyCarrier): void {
+      if (node.readonly) {
+        context.report({ node, messageId: "readonly" });
+      }
+    }
+    return {
+      PropertyDefinition: checkModifier,
+      TSAbstractPropertyDefinition: checkModifier,
+      TSMappedType(node: TSESTree.TSMappedType): void {
+        if (node.readonly !== undefined && node.readonly !== false) {
+          context.report({ node, messageId: "readonly" });
+        }
+      },
+      TSIndexSignature: checkModifier,
+      TSParameterProperty: checkModifier,
+      TSPropertySignature: checkModifier,
+      TSTypeOperator(node: TSESTree.TSTypeOperator): void {
+        if (node.operator === "readonly") {
+          context.report({ node, messageId: "readonly" });
+        }
+      },
+    };
+  },
+};

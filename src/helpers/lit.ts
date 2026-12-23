@@ -29,7 +29,7 @@ import { importedName } from "./specifiers.ts";
 export type { LitTemplateKind } from "./identity.ts";
 
 /** Lifecycle members Lit defines on `ReactiveElement`/`LitElement`. */
-export const LIT_LIFECYCLE_MEMBERS: readonly string[] = [
+export const LIT_LIFECYCLE_MEMBERS: string[] = [
   "connectedCallback",
   "disconnectedCallback",
   "attributeChangedCallback",
@@ -47,7 +47,7 @@ export const LIT_LIFECYCLE_MEMBERS: readonly string[] = [
 ];
 
 /** Decorators that declare a reactive property. */
-export const REACTIVE_PROPERTY_DECORATORS: readonly string[] = ["property", "state"];
+export const REACTIVE_PROPERTY_DECORATORS: string[] = ["property", "state"];
 
 /** The absolute path of the file being linted. */
 export function lintedPath(context: LitRuleContext): string {
