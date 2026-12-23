@@ -3,7 +3,7 @@ import type { TSESTree } from "@typescript-eslint/types";
 import { docsUrl, keyName, type LitRule } from "#helpers";
 
 /** Constructors that take an event-init object as their second argument. */
-const EVENT_CONSTRUCTORS: ReadonlySet<string> = new Set(["Event", "CustomEvent"]);
+const EVENT_CONSTRUCTORS = new Set<string>(["Event", "CustomEvent"]);
 
 /** A plain `name: value` member of an object literal. */
 function namedProperty(

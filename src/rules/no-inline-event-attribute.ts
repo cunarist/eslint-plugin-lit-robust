@@ -16,7 +16,7 @@ import {
  * rather than an `on*` prefix, because attributes like `once` and `only` share
  * that prefix without being handlers.
  */
-const HANDLER_ATTRIBUTES: ReadonlySet<string> = new Set([
+const HANDLER_ATTRIBUTES = new Set<string>([
   "onabort",
   "onanimationend",
   "onanimationiteration",

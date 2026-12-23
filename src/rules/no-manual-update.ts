@@ -3,11 +3,7 @@ import type { TSESTree } from "@typescript-eslint/types";
 import { docsUrl, enclosingClass, isLitComponent, type LitRule } from "#helpers";
 
 /** Update-scheduling methods Lit exposes on `ReactiveElement`. */
-const SCHEDULING_METHODS: ReadonlySet<string> = new Set([
-  "requestUpdate",
-  "performUpdate",
-  "scheduleUpdate",
-]);
+const SCHEDULING_METHODS = new Set<string>(["requestUpdate", "performUpdate", "scheduleUpdate"]);
 
 /**
  * `no-manual-update` - a Lit component does not schedule its own renders.

@@ -14,7 +14,7 @@ import {
  * Names that are Lit directives. They get no exemption; the message only names
  * them accurately.
  */
-const DIRECTIVE_NAMES: ReadonlySet<string> = new Set([
+const DIRECTIVE_NAMES = new Set<string>([
   "asyncAppend",
   "asyncReplace",
   "cache",

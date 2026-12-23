@@ -11,7 +11,7 @@ import {
 } from "#helpers";
 
 /** Event constructors whose first argument is the event name. */
-const EVENT_CONSTRUCTORS: ReadonlySet<string> = new Set(["Event", "CustomEvent"]);
+const EVENT_CONSTRUCTORS = new Set<string>(["Event", "CustomEvent"]);
 
 /** An event name awaiting its event-map entry. */
 interface Dispatch {

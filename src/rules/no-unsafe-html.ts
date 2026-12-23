@@ -3,10 +3,10 @@ import type { TSESTree } from "@typescript-eslint/types";
 import { docsUrl, keyName, type LitRule } from "#helpers";
 
 /** Directive names that put an unparsed string into the DOM. */
-const BANNED: ReadonlySet<string> = new Set(["unsafeHTML", "unsafeSVG"]);
+const BANNED = new Set<string>(["unsafeHTML", "unsafeSVG"]);
 
 /** Module specifiers that export the unsafe markup directives. */
-const UNSAFE_SOURCES: ReadonlySet<string> = new Set([
+const UNSAFE_SOURCES = new Set<string>([
   "lit/directives/unsafe-html.js",
   "lit/directives/unsafe-html",
   "lit/directives/unsafe-svg.js",

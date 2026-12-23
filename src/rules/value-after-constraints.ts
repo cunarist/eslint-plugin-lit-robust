@@ -12,7 +12,7 @@ import {
 } from "#helpers";
 
 /** Elements with constraint validation. */
-const FORM_CONTROLS: ReadonlySet<string> = new Set(["input", "select", "textarea"]);
+const FORM_CONTROLS = new Set<string>(["input", "select", "textarea"]);
 
 /** Attributes that constrain what counts as a valid value. */
 const CONSTRAINTS: string[] = [

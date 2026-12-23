@@ -10,7 +10,7 @@ import {
 } from "#helpers";
 
 /** Names the spec reserves, which the registry rejects despite the hyphen. */
-const RESERVED_NAMES: ReadonlySet<string> = new Set([
+const RESERVED_NAMES = new Set<string>([
   "annotation-xml",
   "color-profile",
   "font-face",

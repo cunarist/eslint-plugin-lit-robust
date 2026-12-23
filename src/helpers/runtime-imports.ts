@@ -69,7 +69,7 @@ function runtimeSpecifier(statement: Program["body"][number]): string | null {
  * `require-direct-registration-import` exists to reject. Type-only imports and
  * re-exports are erased and never run their module, so they do not count.
  */
-export function runtimeImportedFiles(module: ModuleFile): ReadonlySet<string> {
+export function runtimeImportedFiles(module: ModuleFile): Set<string> {
   const files = new Set<string>();
   const visited = new Set([module.path]);
   const pending: { module: ModuleFile; scope: string | null }[] = [{ module, scope: null }];

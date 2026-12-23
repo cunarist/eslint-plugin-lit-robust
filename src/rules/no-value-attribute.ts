@@ -13,7 +13,7 @@ import {
 } from "#helpers";
 
 /** Elements whose `value` is live control state rather than plain markup. */
-const FORM_CONTROLS: ReadonlySet<string> = new Set([
+const FORM_CONTROLS = new Set<string>([
   "button",
   "data",
   "input",

@@ -13,7 +13,7 @@ import type { ProjectRule } from "./project-lint-types.ts";
 const PATH_SPECIFIER_PATTERN: RegExp = /^[./#]/u;
 
 /** The extensions a module may be imported by: `.ts` and package subpaths. */
-const MODULE_EXTENSIONS: ReadonlySet<string> = new Set([".ts", ".js", ".mts", ".mjs"]);
+const MODULE_EXTENSIONS = new Set<string>([".ts", ".js", ".mts", ".mjs"]);
 
 /**
  * Whether `source` names an asset rather than a module: a query string such

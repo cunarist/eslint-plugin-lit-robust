@@ -25,7 +25,7 @@ const HTML_NAMESPACE = "http://www.w3.org/1999/xhtml";
 const SIGILS = ".@?";
 
 /** Owned by `no-jsx-attribute-names`, which gives a better message. */
-const JSX_NAMES: ReadonlySet<string> = new Set(["classname", "htmlfor"]);
+const JSX_NAMES = new Set<string>(["classname", "htmlfor"]);
 
 /** Whether an attribute's `=...` part is exactly one binding, quoted or not. */
 function isSingleBinding(value: string): boolean {

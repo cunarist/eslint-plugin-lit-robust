@@ -3,10 +3,10 @@ import type { TSESTree } from "@typescript-eslint/types";
 import { docsUrl, type LitRule } from "#helpers";
 
 /** Event names that are legitimately mixed-case in the platform. */
-const ALLOWED_MIXED_CASE: ReadonlySet<string> = new Set(["DOMContentLoaded"]);
+const ALLOWED_MIXED_CASE = new Set<string>(["DOMContentLoaded"]);
 
 /** Constructors whose first argument is an event name. */
-const EVENT_CONSTRUCTORS: ReadonlySet<string> = new Set(["Event", "CustomEvent"]);
+const EVENT_CONSTRUCTORS = new Set<string>(["Event", "CustomEvent"]);
 
 /** Kebab-case form: camel humps and underscores turned into dashes. */
 function kebabName(name: string): string {

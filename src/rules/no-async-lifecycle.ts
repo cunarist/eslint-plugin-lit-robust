@@ -8,7 +8,7 @@ import { docsUrl, enclosingClass, isLitComponent, keyName, type LitRule } from "
  * `performUpdate` is deliberately absent: Lit explicitly supports an async
  * override there to defer the update, and awaits it.
  */
-const SYNC_LIFECYCLE: ReadonlySet<string> = new Set([
+const SYNC_LIFECYCLE = new Set<string>([
   "willUpdate",
   "update",
   "shouldUpdate",

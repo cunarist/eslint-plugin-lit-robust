@@ -17,7 +17,13 @@ type ReadonlyCarrier =
   | TSESTree.TSParameterProperty
   | TSESTree.TSPropertySignature;
 
-/** `restricted-types` - bans the `readonly` modifier and type operator. */
+/** The built-in types that only wrap another in a read-only view. */
+const READONLY_TYPE_NAMES = new Set<string>(["ReadonlyArray", "ReadonlyMap", "ReadonlySet"]);
+
+/**
+ * `restricted-types` - bans the `readonly` modifier and type operator, and the
+ * `ReadonlyArray`, `ReadonlyMap` and `ReadonlySet` type references.
+ */
 export const restrictedTypesRule: ProjectRule = {
   meta: {
     type: "suggestion",
@@ -42,6 +48,11 @@ export const restrictedTypesRule: ProjectRule = {
       TSIndexSignature: checkModifier,
       TSParameterProperty: checkModifier,
       TSPropertySignature: checkModifier,
+      TSTypeReference(node: TSESTree.TSTypeReference): void {
+        if (node.typeName.type === "Identifier" && READONLY_TYPE_NAMES.has(node.typeName.name)) {
+          context.report({ node, messageId: "readonly" });
+        }
+      },
       TSTypeOperator(node: TSESTree.TSTypeOperator): void {
         if (node.operator === "readonly") {
           context.report({ node, messageId: "readonly" });

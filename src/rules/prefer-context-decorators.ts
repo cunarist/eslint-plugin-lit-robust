@@ -3,7 +3,7 @@ import type { TSESTree } from "@typescript-eslint/types";
 import { docsUrl, enclosingClass, isLitComponent, type LitRule, memberPath } from "#helpers";
 
 /** The imperative context classes this rule steers away from, with their decorator. */
-const IMPERATIVE_CLASSES: ReadonlyMap<string, string> = new Map([
+const IMPERATIVE_CLASSES = new Map<string, string>([
   ["ContextProvider", "@provide"],
   ["ContextConsumer", "@consume"],
 ]);

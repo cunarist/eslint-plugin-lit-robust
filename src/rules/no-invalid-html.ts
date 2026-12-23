@@ -14,7 +14,7 @@ import {
 } from "#helpers";
 
 /** Elements that never have an end tag. */
-const VOID_ELEMENTS: ReadonlySet<string> = new Set([
+const VOID_ELEMENTS = new Set<string>([
   "area",
   "base",
   "br",
@@ -32,7 +32,7 @@ const VOID_ELEMENTS: ReadonlySet<string> = new Set([
 ]);
 
 /** Elements whose end tag HTML makes optional; not worth flagging. */
-const OPTIONAL_END_TAG: ReadonlySet<string> = new Set([
+const OPTIONAL_END_TAG = new Set<string>([
   "body",
   "caption",
   "colgroup",
@@ -60,10 +60,10 @@ const OPTIONAL_END_TAG: ReadonlySet<string> = new Set([
  * Duplicate attributes are a parse error too, but they are the subject of
  * `no-duplicate-template-bindings`; reporting them here as well would double up.
  */
-const DELEGATED_CODES: ReadonlySet<string> = new Set(["duplicate-attribute"]);
+const DELEGATED_CODES = new Set<string>(["duplicate-attribute"]);
 
 /** The message for each parse error code worth explaining. */
-const CODE_MESSAGES: ReadonlyMap<string, string> = new Map([
+const CODE_MESSAGES = new Map<string, string>([
   ["invalid-first-character-of-tag-name", "strayLessThan"],
   ["eof-in-tag", "unterminatedTag"],
   ["eof-before-tag-name", "unterminatedTag"],

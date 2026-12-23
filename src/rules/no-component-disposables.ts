@@ -10,7 +10,7 @@ import {
 } from "#helpers";
 
 /** Constructors that hand back something needing an explicit release. */
-const DISPOSABLE_CONSTRUCTORS: ReadonlySet<string> = new Set([
+const DISPOSABLE_CONSTRUCTORS = new Set<string>([
   "AbortController",
   "EventSource",
   "IntersectionObserver",
@@ -28,10 +28,7 @@ const DISPOSABLE_CONSTRUCTORS: ReadonlySet<string> = new Set([
  * `chart.destroy()` or `db.dispose()`, which are not component-owned
  * resources.
  */
-const DISPOSABLE_METHODS: ReadonlySet<string> = new Set([
-  "addEventListener",
-  "removeEventListener",
-]);
+const DISPOSABLE_METHODS = new Set<string>(["addEventListener", "removeEventListener"]);
 
 /** Whether the node sits inside a Lit component class body. */
 function inLitComponent(node: TSESTree.Node, context: LitRuleContext): boolean {

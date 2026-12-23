@@ -3,7 +3,7 @@ import type { TSESTree } from "@typescript-eslint/types";
 import { docsUrl, type LitRule, memberPath } from "#helpers";
 
 /** Properties that parse their assigned string as markup. */
-const MARKUP_SINKS: ReadonlySet<string> = new Set(["innerHTML", "outerHTML"]);
+const MARKUP_SINKS = new Set<string>(["innerHTML", "outerHTML"]);
 
 /** The sink name a member expression writes to, if it writes to one. */
 function sinkName(target: TSESTree.MemberExpression): string | null {

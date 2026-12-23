@@ -12,7 +12,7 @@ import {
  * Names Lit 2 removed, mapped to their replacement. A static list, so `lit`
  * stays a devDependency rather than something the rule reads at runtime.
  */
-const LEGACY_NAMES: ReadonlyMap<string, string> = new Map([
+const LEGACY_NAMES = new Map<string, string>([
   ["UpdatingElement", "ReactiveElement"],
   ["internalProperty", "state"],
 ]);

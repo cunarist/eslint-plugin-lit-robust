@@ -19,7 +19,7 @@ import {
  * override them without chaining. `shouldUpdate` and `render` are excluded for
  * the same reason; they are meant to be replaced, not extended.
  */
-const REQUIRES_SUPER: ReadonlySet<string> = new Set([
+const REQUIRES_SUPER = new Set<string>([
   "connectedCallback",
   "disconnectedCallback",
   "attributeChangedCallback",
@@ -70,7 +70,7 @@ function superCall(name: string, params: TSESTree.Parameter[]): string | null {
  */
 function unchainedName(
   context: LitRuleContext,
-  chained: ReadonlySet<TSESTree.MethodDefinition>,
+  chained: Set<TSESTree.MethodDefinition>,
   node: TSESTree.MethodDefinition,
 ): string | null {
   if (node.static || node.kind !== "method") {

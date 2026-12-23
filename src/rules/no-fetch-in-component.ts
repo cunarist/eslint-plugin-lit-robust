@@ -3,12 +3,7 @@ import type { TSESTree } from "@typescript-eslint/types";
 import { docsUrl, enclosingClass, isLitComponent, type LitRule, memberPath } from "#helpers";
 
 /** The spellings of the global `fetch`. */
-const FETCH_PATHS: ReadonlySet<string> = new Set([
-  "fetch",
-  "globalThis.fetch",
-  "window.fetch",
-  "self.fetch",
-]);
+const FETCH_PATHS = new Set<string>(["fetch", "globalThis.fetch", "window.fetch", "self.fetch"]);
 
 /**
  * `no-fetch-in-component` - a component renders; it does not own a request.

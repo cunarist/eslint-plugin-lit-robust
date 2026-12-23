@@ -18,7 +18,7 @@ import {
 const STYLE_TAG: RegExp = /<\s*style[\s>]/iu;
 
 /** Global object names available in browsers. */
-const GLOBAL_OBJECTS: ReadonlySet<string> = new Set(["globalThis", "window", "self"]);
+const GLOBAL_OBJECTS = new Set<string>(["globalThis", "window", "self"]);
 
 /** Read a string written without interpolation. */
 function staticString(node: TSESTree.Node | undefined): string | null {

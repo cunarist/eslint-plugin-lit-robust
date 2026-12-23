@@ -18,7 +18,7 @@ import {
  * this rule detects. Names shared with HTML (`title`, `a`, `style`, `script`,
  * `image`) are left out: they are legal in an `html` template on their own.
  */
-const SVG_ONLY_ELEMENTS: ReadonlySet<string> = new Set([
+const SVG_ONLY_ELEMENTS = new Set<string>([
   "animate",
   "animatemotion",
   "animatetransform",

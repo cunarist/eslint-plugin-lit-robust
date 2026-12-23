@@ -3,10 +3,7 @@ import type { TSESTree } from "@typescript-eslint/types";
 import { docsUrl, type LitRule } from "#helpers";
 
 /** Directive modules a component may import. */
-const ALLOWED_DIRECTIVES: ReadonlySet<string> = new Set([
-  "lit/directives/ref.js",
-  "lit/directives/repeat.js",
-]);
+const ALLOWED_DIRECTIVES = new Set<string>(["lit/directives/ref.js", "lit/directives/repeat.js"]);
 
 /** Matches any Lit directive module specifier. */
 const DIRECTIVE_SOURCE = /^(?:lit|lit-html|lit-element)\/directives\//u;

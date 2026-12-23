@@ -3,7 +3,7 @@ import type { TSESTree } from "@typescript-eslint/types";
 import { type ClassNode, docsUrl, isLitComponent, keyName, type LitRule } from "#helpers";
 
 /** Lifecycle members a component may never override. */
-const BANNED_LIFECYCLE: ReadonlySet<string> = new Set([
+const BANNED_LIFECYCLE = new Set<string>([
   "connectedCallback",
   "willUpdate",
   "disconnectedCallback",
