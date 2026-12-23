@@ -28,6 +28,26 @@ testRule("restricted-types", restrictedTypesRule, {
       errors: [{ messageId: "readonly" }],
     },
 
+    // rejects heritage clauses
+    ...["ReadonlyArray", "ReadonlyMap", "ReadonlySet"].flatMap((name) => [
+      {
+        code: `interface A extends ${name}<string> {}`,
+        errors: [{ messageId: "readonly" }],
+      },
+      {
+        code: `class A implements ${name}<string> {}`,
+        errors: [{ messageId: "readonly" }],
+      },
+      {
+        code: `interface A extends globalThis.${name}<string> {}`,
+        errors: [{ messageId: "readonly" }],
+      },
+      {
+        code: `let a: globalThis.${name}<string>;`,
+        errors: [{ messageId: "readonly" }],
+      },
+    ]),
+
     // rejects each read-only wrapper type
     ...["ReadonlyArray", "ReadonlyMap", "ReadonlySet"].map((name) => ({
       code: `let a: ${name}<string>;`,
