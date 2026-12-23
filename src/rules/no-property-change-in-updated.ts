@@ -11,7 +11,7 @@ import {
 } from "#helpers";
 
 /** Hooks that run after the update has been committed. */
-const POST_UPDATE_HOOKS: readonly string[] = ["updated", "firstUpdated"];
+const POST_UPDATE_HOOKS: string[] = ["updated", "firstUpdated"];
 
 /** The post-update hook enclosing `node`, or null. */
 function enclosingPostUpdateHook(node: TSESTree.Node): string | null {

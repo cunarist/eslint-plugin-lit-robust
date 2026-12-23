@@ -5,10 +5,10 @@
 import type { TSESTree } from "@typescript-eslint/types";
 
 /** Module specifiers that count as "the Lit core" for import checks. */
-export const LIT_CORE_SOURCES: readonly string[] = ["lit", "lit-html", "lit-element"];
+export const LIT_CORE_SOURCES: string[] = ["lit", "lit-html", "lit-element"];
 
 /** Legacy v1 specifiers that should be replaced by `lit`. */
-export const LEGACY_LIT_SOURCES: readonly string[] = ["lit-html", "lit-element"];
+export const LEGACY_LIT_SOURCES: string[] = ["lit-html", "lit-element"];
 
 /** The name an import specifier imports: `default`, `*`, or the export name. */
 export function importedName(node: TSESTree.Node): string | null {

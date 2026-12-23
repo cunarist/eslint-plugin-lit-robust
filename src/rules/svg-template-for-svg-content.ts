@@ -103,7 +103,7 @@ export const svgTemplateForSvgContentRule: LitRule = {
         // Ancestry matters, so this walks by hand rather than through
         // `walkElements`: below an `<svg>` everything is in the right
         // namespace already.
-        const visit = (nodes: readonly ParsedNode[]): void => {
+        const visit = (nodes: ParsedNode[]): void => {
           for (const child of nodes) {
             if (!isElement(child)) {
               continue;

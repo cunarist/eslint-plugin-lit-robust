@@ -3,7 +3,8 @@
  * the published plugin: the rule list in `configs.project`, and its own rules,
  * each in a flat `scripts/project-lint-*.ts` file: `prefer-ascii` and
  * `no-disable-comments` (`project-lint-source.ts`), `no-asset-imports`
- * (`project-lint-modules.ts`), and ports of the hugoalh `recommended` rules
+ * (`project-lint-modules.ts`), `restricted-types`
+ * (`project-lint-restricted-types.ts`), and ports of the hugoalh `recommended` rules
  * Oxlint lacks (`project-lint-hugoalh.ts`, `project-lint-hugoalh-types.ts`).
  *
  * Loaded by `vite.config.ts` as an Oxlint `jsPlugins` entry, never packed:
@@ -27,6 +28,7 @@ import {
   noUselessContinueRule,
 } from "./project-lint-hugoalh.ts";
 import { noAssetImportsRule } from "./project-lint-modules.ts";
+import { restrictedTypesRule } from "./project-lint-restricted-types.ts";
 import { noDisableCommentsRule, preferAsciiRule } from "./project-lint-source.ts";
 
 /**
@@ -64,6 +66,7 @@ const rules: DummyRuleMap = {
   // The repo's own rules: no lint suppression and only `.ts` imports.
   "project/no-disable-comments": "error",
   "project/no-asset-imports": "error",
+  "project/restricted-types": "error",
   // Deno's `prefer-ascii`, which also covers hugoalh's
   // `prefer-ascii-identifier`.
   "project/prefer-ascii": "error",
@@ -81,11 +84,11 @@ const rules: DummyRuleMap = {
   // app code, not this plugin's AST-typed sources.
   "explicit-types/no-enum": "error",
   // Off, collides with a repo or plugin rule, Oxfmt, or another category rule:
-  // Collides with the mutable AST nodes the rules read.
+  // `restricted-types` bans `readonly`, which these would ask for.
   "typescript/prefer-readonly-parameter-types": "off",
   // Collides with plain TypeScript classes: no `public` noise.
   "typescript/explicit-member-accessibility": "off",
-  // Collides with mutable private state the code writes on purpose.
+  // `restricted-types` bans `readonly`, which these would ask for.
   "typescript/prefer-readonly": "off",
   // Collides with written-out index signatures in place of `Record`.
   "typescript/consistent-indexed-object-style": "off",
@@ -204,6 +207,7 @@ const plugin = {
   rules: {
     "no-disable-comments": noDisableCommentsRule,
     "no-asset-imports": noAssetImportsRule,
+    "restricted-types": restrictedTypesRule,
     "prefer-ascii": preferAsciiRule,
     "no-duplicate-interfaces": noDuplicateInterfacesRule,
     "no-duplicate-typeofs": noDuplicateTypeofsRule,

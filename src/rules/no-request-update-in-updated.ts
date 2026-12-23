@@ -3,7 +3,7 @@ import type { TSESTree } from "@typescript-eslint/types";
 import { docsUrl, enclosingClass, isInsideMethod, isLitComponent, type LitRule } from "#helpers";
 
 /** Hooks that run after the update has been committed. */
-const POST_UPDATE_HOOKS: readonly string[] = ["updated", "firstUpdated"];
+const POST_UPDATE_HOOKS: string[] = ["updated", "firstUpdated"];
 
 /** Whether a callee is `this.requestUpdate` or a bare `requestUpdate`. */
 function isRequestUpdateCallee(callee: TSESTree.Expression): boolean {

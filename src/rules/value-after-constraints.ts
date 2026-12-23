@@ -15,7 +15,7 @@ import {
 const FORM_CONTROLS: ReadonlySet<string> = new Set(["input", "select", "textarea"]);
 
 /** Attributes that constrain what counts as a valid value. */
-const CONSTRAINTS: readonly string[] = [
+const CONSTRAINTS: string[] = [
   "min",
   "max",
   "step",
@@ -26,7 +26,7 @@ const CONSTRAINTS: readonly string[] = [
 ];
 
 /** The two spellings of a value binding. */
-const VALUE_NAMES: readonly string[] = ["value", ".value"];
+const VALUE_NAMES: string[] = ["value", ".value"];
 
 /**
  * `value-after-constraints` - rejects a `value` binding that comes before a
