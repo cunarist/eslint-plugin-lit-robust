@@ -18,7 +18,7 @@ import {
 const HTML_NAMESPACE = "http://www.w3.org/1999/xhtml";
 
 /** Elements that never have an end tag, where `/>` is harmless. */
-const VOID_ELEMENTS: ReadonlySet<string> = new Set([
+const VOID_ELEMENTS = new Set<string>([
   "area",
   "base",
   "basefont",

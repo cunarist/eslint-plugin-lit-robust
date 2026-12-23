@@ -19,7 +19,7 @@ import type { ModuleFile } from "./modules.ts";
 export type LitTemplateKind = "html" | "svg" | "css";
 
 /** The classes every Lit component ultimately extends. */
-const LIT_BASE_NAMES: ReadonlySet<string> = new Set(["LitElement", "ReactiveElement"]);
+const LIT_BASE_NAMES = new Set<string>(["LitElement", "ReactiveElement"]);
 
 /**
  * The packages that declare the base classes. `lit` re-exports them, so the

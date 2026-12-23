@@ -3,7 +3,7 @@ import type { TSESTree } from "@typescript-eslint/types";
 import { docsUrl, enclosingClass, isLitComponent, type LitRule } from "#helpers";
 
 /** DOM lookup methods banned inside a component. */
-const QUERY_METHODS: ReadonlySet<string> = new Set(["querySelector", "querySelectorAll"]);
+const QUERY_METHODS = new Set<string>(["querySelector", "querySelectorAll"]);
 
 /**
  * `no-dom-query` - rejects `querySelector` and `querySelectorAll` inside a Lit

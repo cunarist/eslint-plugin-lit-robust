@@ -20,7 +20,7 @@ interface Mutation {
 }
 
 /** Array methods that mutate the receiver in place. */
-const MUTATING_METHODS: ReadonlySet<string> = new Set([
+const MUTATING_METHODS = new Set<string>([
   "push",
   "pop",
   "shift",

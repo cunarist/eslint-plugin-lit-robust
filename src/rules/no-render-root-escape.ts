@@ -11,13 +11,13 @@ import {
 } from "#helpers";
 
 /** The component members that hold its rendered DOM. */
-const ROOT_MEMBERS: ReadonlySet<string> = new Set(["renderRoot", "shadowRoot"]);
+const ROOT_MEMBERS = new Set<string>(["renderRoot", "shadowRoot"]);
 
 /** Lit's own packages, whose functions may take the render root. */
 const LIT_SOURCE: RegExp = /^(?:lit|lit-html|lit-element|@lit\/[^/]+)(?:\/|$)/u;
 
 /** Wrappers that pass a value through unchanged, as far as escaping goes. */
-const PASS_THROUGH: ReadonlySet<string> = new Set([
+const PASS_THROUGH = new Set<string>([
   "TSNonNullExpression",
   "TSAsExpression",
   "TSSatisfiesExpression",

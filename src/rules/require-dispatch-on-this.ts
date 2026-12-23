@@ -3,7 +3,7 @@ import type { TSESTree } from "@typescript-eslint/types";
 import { docsUrl, enclosingClass, isLitComponent, type LitRule, memberPath } from "#helpers";
 
 /** Receivers that are the component itself. */
-const SELF_RECEIVERS: ReadonlySet<string> = new Set(["this", "this.renderRoot"]);
+const SELF_RECEIVERS = new Set<string>(["this", "this.renderRoot"]);
 
 /**
  * `require-dispatch-on-this` - requires a component's events to be dispatched

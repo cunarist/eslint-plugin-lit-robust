@@ -225,7 +225,7 @@ function listProject(root: string): ProjectListing {
 const listings = new Map<string, ProjectListing>();
 
 /** Whether every file and folder a listing was walked from is unchanged. */
-export function isUnchanged(versions: ReadonlyMap<string, number>): boolean {
+export function isUnchanged(versions: Map<string, number>): boolean {
   for (const [path, version] of versions) {
     if (modified(path) !== version) {
       return false;

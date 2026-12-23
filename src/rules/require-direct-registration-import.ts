@@ -49,8 +49,8 @@ export const requireDirectRegistrationImportRule: LitRule = {
   create(context) {
     // Project-wide facts, computed at most once per linted file and only once
     // a template uses a custom element.
-    let registrations: ReadonlyMap<string, string> | null = null;
-    let imports: ReadonlySet<string> | null = null;
+    let registrations: Map<string, string> | null = null;
+    let imports: Set<string> | null = null;
     let self: string | null = null;
     const isDirect = (module: string): boolean => {
       self ??= lintedRealPath(context);

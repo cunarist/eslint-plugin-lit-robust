@@ -10,7 +10,7 @@ import {
 } from "#helpers";
 
 /** Decorators that resolve elements by selector or slot. */
-const QUERY_DECORATORS: ReadonlySet<string> = new Set([
+const QUERY_DECORATORS = new Set<string>([
   "query",
   "queryAll",
   "queryAsync",
@@ -19,7 +19,7 @@ const QUERY_DECORATORS: ReadonlySet<string> = new Set([
 ]);
 
 /** Module specifiers that export the Lit decorators. */
-const DECORATOR_SOURCES: ReadonlySet<string> = new Set([
+const DECORATOR_SOURCES = new Set<string>([
   "lit/decorators.js",
   "lit/decorators",
   "lit-element/decorators.js",

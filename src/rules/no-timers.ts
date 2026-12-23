@@ -3,7 +3,7 @@ import type { TSESTree } from "@typescript-eslint/types";
 import { docsUrl, enclosingClass, isLitComponent, type LitRule } from "#helpers";
 
 /** Scheduling primitives banned inside a component. */
-const TIMER_NAMES: ReadonlySet<string> = new Set([
+const TIMER_NAMES = new Set<string>([
   "setTimeout",
   "setInterval",
   "requestAnimationFrame",

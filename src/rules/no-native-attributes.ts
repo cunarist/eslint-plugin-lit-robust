@@ -13,7 +13,7 @@ import {
 } from "#helpers";
 
 /** Global attributes with existing platform semantics. */
-const NATIVE_ATTRIBUTES: ReadonlySet<string> = new Set([
+const NATIVE_ATTRIBUTES = new Set<string>([
   "role",
   "title",
   "id",

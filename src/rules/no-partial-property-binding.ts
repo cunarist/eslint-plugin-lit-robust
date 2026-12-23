@@ -14,7 +14,7 @@ import {
 } from "#helpers";
 
 /** Each sigil whose binding must stand alone, and what it binds. */
-const SIGILS: ReadonlyMap<string, string> = new Map([
+const SIGILS = new Map<string, string>([
   [".", "property"],
   ["@", "event"],
   ["?", "boolean"],

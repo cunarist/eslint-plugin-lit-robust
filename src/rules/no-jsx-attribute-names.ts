@@ -11,7 +11,7 @@ import {
 } from "#helpers";
 
 /** JSX attribute name, as parse5 lowercases it, to its HTML equivalent. */
-const JSX_NAMES: ReadonlyMap<string, string> = new Map([
+const JSX_NAMES = new Map<string, string>([
   ["classname", "class"],
   ["htmlfor", "for"],
 ]);

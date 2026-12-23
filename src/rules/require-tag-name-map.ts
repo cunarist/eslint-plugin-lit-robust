@@ -92,7 +92,7 @@ function addEntry(text: string, tag: string, className: string): SuggestedEdit {
 /** Reports a registration whose entry is missing or maps another class. */
 function check(
   context: LitRuleContext,
-  entries: ReadonlyMap<string, Entry>,
+  entries: Map<string, Entry>,
   { tag, className, node }: Registration,
 ): void {
   const entry = entries.get(tag);

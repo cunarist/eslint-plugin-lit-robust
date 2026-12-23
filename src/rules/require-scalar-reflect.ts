@@ -18,7 +18,7 @@ import {
  * the worst case through, `{reflect: true}` with no `type` at all, where the
  * identity converter writes `[object Object]` into the DOM.
  */
-const SCALAR_TYPES: ReadonlySet<string> = new Set(["String", "Number", "Boolean"]);
+const SCALAR_TYPES = new Set<string>(["String", "Number", "Boolean"]);
 
 /** One entry of an options object literal, by key. */
 function optionEntry(options: TSESTree.Node | null, name: string): TSESTree.Property | null {

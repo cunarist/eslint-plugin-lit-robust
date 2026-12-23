@@ -17,7 +17,7 @@ function isConsume(name: string): boolean {
 }
 
 /** `this.<field>` paths of every `@consume` field on a class. */
-function consumedPaths(node: ClassNode): ReadonlySet<string> {
+function consumedPaths(node: ClassNode): Set<string> {
   const paths = new Set<string>();
   for (const member of classMembers(node)) {
     if (member.type !== "PropertyDefinition" && member.type !== "AccessorProperty") {

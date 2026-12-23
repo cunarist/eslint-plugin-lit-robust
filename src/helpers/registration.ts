@@ -76,7 +76,7 @@ function isCurrent(index: RegistrationIndex, files: string[]): boolean {
  * `fromPath` belongs to: every tag mapped to the real path of the file that
  * registers it. The first registration seen wins.
  */
-export function registrationIndex(fromPath: string): ReadonlyMap<string, string> {
+export function registrationIndex(fromPath: string): Map<string, string> {
   const root = projectRoot(fromPath);
   if (root === null) {
     return new Map();

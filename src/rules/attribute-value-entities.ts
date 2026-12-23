@@ -18,7 +18,7 @@ import {
 const OFFENDERS: RegExp = /[<>"]|&(?!(?:#\d+|#[xX][\da-fA-F]+|[a-zA-Z][a-zA-Z\d]*);)/gu;
 
 /** The entity each offending character is written as. */
-const REPLACEMENTS: ReadonlyMap<string, string> = new Map([
+const REPLACEMENTS = new Map<string, string>([
   ["&", "&amp;"],
   ["<", "&lt;"],
   [">", "&gt;"],

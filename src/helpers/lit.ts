@@ -63,7 +63,7 @@ export function lintedRealPath(context: LitRuleContext): string {
  * Where each custom element tag is registered, across the project the linted
  * file belongs to, as real paths. See `registration.ts`.
  */
-export function tagRegistrations(context: LitRuleContext): ReadonlyMap<string, string> {
+export function tagRegistrations(context: LitRuleContext): Map<string, string> {
   return registrationIndex(lintedPath(context));
 }
 
@@ -72,7 +72,7 @@ export function tagRegistrations(context: LitRuleContext): ReadonlyMap<string, s
  * and re-exports, plus what an imported barrel runs from its own folder.
  * Read from the host's text of the file, saved or not.
  */
-export function runtimeImports(context: LitRuleContext): ReadonlySet<string> {
+export function runtimeImports(context: LitRuleContext): Set<string> {
   const module = moduleFromText(lintedPath(context), context.sourceCode.text);
   return module === null ? new Set() : runtimeImportedFiles(module);
 }
