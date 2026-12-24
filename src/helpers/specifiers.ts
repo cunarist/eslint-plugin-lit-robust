@@ -24,6 +24,9 @@ export function importedName(node: TSESTree.Node): string | null {
   }
 }
 
+/** Tells whether an import's module specifier is the one a rule means. */
+export type MatchesSource = (source: string) => boolean;
+
 /**
  * The local name bound to a named import, when the module specifier matches.
  *
@@ -33,7 +36,7 @@ export function importedName(node: TSESTree.Node): string | null {
  */
 export function importedLocalName(
   node: TSESTree.ImportDeclaration,
-  matchesSource: (source: string) => boolean,
+  matchesSource: MatchesSource,
   imported: string,
 ): string | null {
   if (!matchesSource(node.source.value)) {
