@@ -50,15 +50,24 @@ export interface ScopeManager {
   globalScope: GlobalScope | null;
 }
 
+/** Lists the variables a node declares. */
+export type GetDeclaredVariables = (node: TSESTree.Node) => ScopeVariable[];
+
+/** Finds the scope a node sits in. */
+export type GetScope = (node: TSESTree.Node) => Scope;
+
+/** Maps an index in the source text to its position. */
+export type GetLocFromIndex = (index: number) => Position;
+
 /**
  * The source code both hosts hand a TypeScript rule: its text, plus the scope
  * lookups and offset conversion ESLint and Oxlint each implement on it.
  */
 export interface LitSourceCode extends TextSourceCode {
   scopeManager: ScopeManager | null;
-  getDeclaredVariables: (node: TSESTree.Node) => ScopeVariable[];
-  getScope: (node: TSESTree.Node) => Scope;
-  getLocFromIndex: (index: number) => Position;
+  getDeclaredVariables: GetDeclaredVariables;
+  getScope: GetScope;
+  getLocFromIndex: GetLocFromIndex;
 }
 
 /**

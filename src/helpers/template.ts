@@ -43,14 +43,20 @@ export function placeholderIndices(text: string): number[] {
   return [...text.matchAll(PLACEHOLDER_PATTERN)].map((match) => Number(match[1]));
 }
 
+/** Maps an offset within the template text back to an absolute offset in the source file. */
+export type ToSourceOffset = (offset: number) => number;
+
+/** Builds an absolute source range from a parse5 offset pair. */
+export type ToSourceRange = (start: number, end: number) => SourceRange;
+
 /** A template's markup with bindings replaced, and the way back to the file. */
 export interface TemplateSource {
   /** The template text with bindings replaced by placeholders. */
   text: string;
   /** Maps an offset within `text` back to an absolute offset in the source file. */
-  toSourceOffset: (offset: number) => number;
+  toSourceOffset: ToSourceOffset;
   /** Builds an absolute source range from a parse5 offset pair. */
-  toSourceRange: (start: number, end: number) => SourceRange;
+  toSourceRange: ToSourceRange;
 }
 
 /** One stretch of the substituted text and the source it came from. */
@@ -201,6 +207,9 @@ export function isElement(node: ParsedNode): node is ParsedElement {
   return "tagName" in node && "attrs" in node;
 }
 
+/** Receives each parse5 element in document order. */
+export type VisitElement = (element: ParsedElement) => void;
+
 /**
  * Depth-first walk over parse5 element nodes, in **document order**.
  *
@@ -208,7 +217,7 @@ export function isElement(node: ParsedNode): node is ParsedElement {
  * a stack-based walk visits siblings in reverse, which silently flags the first
  * occurrence and spares the last.
  */
-export function walkElements(root: ParsedFragment, visit: (element: ParsedElement) => void): void {
+export function walkElements(root: ParsedFragment, visit: VisitElement): void {
   const visitNode = (node: ParsedNode): void => {
     if (isElement(node)) {
       visit(node);

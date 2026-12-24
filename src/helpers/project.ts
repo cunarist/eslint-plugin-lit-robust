@@ -128,13 +128,16 @@ interface ProjectListing {
  */
 const RACY_MS = 2000;
 
+/** Tells whether a walk skips a directory entry. */
+type PruneEntry = (relative: string, name: string) => boolean;
+
 /** A walk in progress: every path seen relative to the root, and the versions read. */
 interface Walk {
   root: string;
   seen: Set<string>;
   walked: Set<string>;
   versions: Map<string, number>;
-  prune: (relative: string, name: string) => boolean;
+  prune: PruneEntry;
 }
 
 /** Records a path's version, and its parents' up to the first that exists. */
