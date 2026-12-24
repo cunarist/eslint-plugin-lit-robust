@@ -40,8 +40,8 @@ importers:
         specifier: ^3.7.1
         version: 3.7.1(eslint@9.39.5(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
       eslint-plugin-explicit-types:
-        specifier: ^0.7.0
-        version: 0.7.3(eslint@9.39.5(supports-color@7.2.0))
+        specifier: ^0.11.0
+        version: 0.11.0(eslint@9.39.5(supports-color@7.2.0))
       lit:
         specifier: ^3.3.3
         version: 3.3.3
@@ -1179,8 +1179,8 @@ packages:
     peerDependencies:
       eslint: '>= 8.57.1'
 
-  eslint-plugin-explicit-types@0.7.3:
-    resolution: {integrity: sha512-YOes3M92IeKQMoT1uuV/sLnziuSauDzIpbk9RSZwre5yDlf8xWt2JGEYDoZvJJa3irsuUm/hQdZKuStO3zCOcQ==}
+  eslint-plugin-explicit-types@0.11.0:
+    resolution: {integrity: sha512-VSAz0k1U9uMOgoQUHyZUQ47PPkzmX7bnVDjmRAQdd2GdQnzrLjzHRxjyMB0Xtcxn667HE0skFdjrHvgsTa9wDg==}
     engines: {node: '>=22.18'}
     peerDependencies:
       eslint: '>=9'
@@ -2634,7 +2634,7 @@ snapshots:
       - tsrs
       - typescript
 
-  eslint-plugin-explicit-types@0.7.3(eslint@9.39.5(supports-color@7.2.0)):
+  eslint-plugin-explicit-types@0.11.0(eslint@9.39.5(supports-color@7.2.0)):
     dependencies:
       '@eslint/core': 0.17.0
     optionalDependencies:
