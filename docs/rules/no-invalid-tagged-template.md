@@ -48,7 +48,7 @@ It is accurate or silent.
   one is only checked for its name and for having a value, when the name is
   written out.
 - A binding that starts a prelude, as in `${start} { … }`, may hold an at-rule,
-  so the names directly in that block are not checked.
+  so the declarations directly in that block are only checked for `name: value`.
 - A missing `;` is reported only before a known property, since old values such
   as `progid:…` hold a `:` of their own.
 - Custom properties and vendor-prefixed names always pass. So do descriptors,

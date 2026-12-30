@@ -31,11 +31,12 @@ testRule("no-invalid-tagged-template: CSS names", rule, {
     // allows a `:` in the value of an old filter
     css("a { -ms-filter: progid:DX.a(b=1); filter: progid:DX.a(b=1) }"),
 
-    // knows old SVG properties
-    css("path { color-interpolation: linearRGB; color-rendering: auto }"),
+    // knows old properties
+    css("path { color-interpolation: linearRGB; color-rendering: auto; color-adjust: exact }"),
 
-    // allows a trailing comma in a list in brackets
+    // allows empty items where the list is forgiving
     css(":is(a, b,) { top: 0 } :where(.a, /* b */ ) b { top: 0 }"),
+    css(":IS(,a) { top: 0 } a:not(:is(,,a,,b,,)) { top: 0 }"),
   ],
   invalid: [
     {
@@ -50,6 +51,11 @@ testRule("no-invalid-tagged-template: CSS names", rule, {
     },
     { code: css(".${c} { colr: red }"), errors: [{ messageId: "cssUnknownProperty" }] },
     { code: css("${start} { a { colr: red } }"), errors: [{ messageId: "cssUnknownProperty" }] },
+    { code: css("a { ${start} { colr: red } }"), errors: [{ messageId: "cssUnknownProperty" }] },
+    { code: css("a:not(.b,) { top: 0 }"), errors: [{ messageId: "cssSelector" }] },
+    { code: css(":is(a:not(b,),) { top: 0 }"), errors: [{ messageId: "cssSelector" }] },
+    { code: css(":is(a,) > > b { top: 0 }"), errors: [{ messageId: "cssSelector" }] },
+    { code: css(":is(a,), { top: 0 }"), errors: [{ messageId: "cssSelector" }] },
     { code: css("@page { @top-lft { } }"), errors: [{ messageId: "cssUnknownAtRule" }] },
     {
       code: css("a { color: red --x: 1; top: 0 -webkit-mask: none }"),
