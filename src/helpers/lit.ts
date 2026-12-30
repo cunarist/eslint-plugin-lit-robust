@@ -17,17 +17,17 @@ import {
   extendsLitBase,
   isCustomElementDecorator,
   type LitTemplateKind,
+  type MarkupKind,
   type Seen,
   templateKindOf,
 } from "./identity.ts";
-import type { MarkupKind } from "./markup.ts";
 import { moduleFromText, realPath } from "./modules.ts";
 import { registrationIndex } from "./registration.ts";
 import type { LitRuleContext, ScopeDefinition, ScopeVariable } from "./rule.ts";
 import { runtimeImportedFiles } from "./runtime-imports.ts";
 import { importedName } from "./specifiers.ts";
 
-export type { LitTemplateKind } from "./identity.ts";
+export type { LitTemplateKind, MarkupKind } from "./identity.ts";
 
 /** Lifecycle members Lit defines on `ReactiveElement`/`LitElement`. */
 export const LIT_LIFECYCLE_MEMBERS: string[] = [

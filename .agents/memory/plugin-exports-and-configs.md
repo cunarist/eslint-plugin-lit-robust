@@ -4,7 +4,8 @@ description: The plugin is the package's only (default) export; one config per f
 
 ## Exports (2026-10-14)
 
-- The package has **only a default export**: the plugin object. No named
+- The package has **only a default export** (here at 2 entries, see
+  [[typed-rules]]): the plugin object. No named
   exports (`concreteConfig`, rule objects), as ESLint plugins do.
 - Namespace comes from the package name, ESLint's convention:
   `eslint-plugin-explicit-types` → `explicit-types`, so a

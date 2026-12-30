@@ -50,7 +50,7 @@ Requires Node.js 22.18+, and `lit` installed where the linted code is.
 
 ## Usage
 
-The package's only export is the plugin. Its flat configs are at
+The package exports the plugin. Its flat configs are at
 `plugin.configs`; combine as many as you want.
 
 ```ts
@@ -75,8 +75,15 @@ Oxlint plugins carry no configs, so spread a config's `rules` instead. Every
 rule is set to `"error"`; to turn one off, set it after the config, e.g.
 `"lit-robust/no-timers": "off"`.
 
-The rules assume standard decorators, not `experimentalDecorators`. They use no
-type information: they follow imports into other files and packages to tell
+The `typed` rules ask TypeScript, which the plugin brings along, so your own
+TypeScript version does not matter. Under Oxlint, load
+`"eslint-plugin-lit-robust/typed"` in `jsPlugins` instead of
+`"eslint-plugin-lit-robust"` when you turn them on, `all` included. It is the
+same plugin, started early enough for TypeScript to run beside Oxlint. ESLint
+needs no change.
+
+The rules assume standard decorators, not `experimentalDecorators`. All others
+use no type information: they follow imports into other files and packages to tell
 Lit's `LitElement` and `html` from look-alikes, and stay silent when they cannot
 tell.
 
@@ -89,6 +96,7 @@ tell.
 | `dom-ref`             | Reach the DOM through a `createRef` ref, nothing else.                                       |
 | `reactive-controller` | Anything with a lifetime (timers, listeners, `fetch`) belongs in a controller.               |
 | `naming`              | What elements, controllers, attributes, and events are called.                               |
+| `typed`               | Templates that match TypeScript's types, with nothing left unchecked in silence.             |
 | `all`                 | Every rule, including ones added later.                                                      |
 
 Each rule belongs to exactly one config besides `all`. Rules take no options;

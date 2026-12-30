@@ -39,6 +39,9 @@ Checked empirically against Oxlint 1.87 (Vite+ 1.1.0), ESLint 9.39, and
 - Oxlint and Oxfmt respect `.gitignore`; that is the only reason `dist/` and
   `node_modules/` are not linted.
 
+Checked for TypeScript 7.1.2 (`@typescript/native/sync`, 2026-12-30): see
+[[typed-rules]].
+
 Checked for this repo (Oxlint 1.88 through Vite+ 1.2.0, ESLint 9.39, oxc-parser
 0.154, oxc-resolver 11.24), each proven by `src/helpers/lit.test.ts` and `registration.test.ts` under both
 hosts:

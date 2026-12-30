@@ -7,7 +7,9 @@ The Deno plugin built a TypeScript program at load
 tag one of Lit's `html`/`svg`/`css`, does this class's heritage reach `LitElement` or
 `ReactiveElement`, and which module registers tag X. No rule needed real type
 inference, so the port drops the checker, the `typescript` dependency, and
-`typescript-deno-lint`. Oxlint JS plugins have no type information anyway.
+`typescript-deno-lint`. Oxlint gives JS plugins no type information. Since
+2026-12-30 the `typed` rules bring their own TypeScript ([[typed-rules]]). Lit
+detection still works as below, without it.
 
 How the same answers are reached now (`src/helpers/`):
 

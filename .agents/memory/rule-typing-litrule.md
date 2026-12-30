@@ -26,6 +26,7 @@ so tests can assert which message fired. A template rule reports a range
 inside the template through `rangeLoc(context.sourceCode, range)`, since
 ESLint's `report` takes a `loc`, not Deno's `range`. See [[plugin-dual-ruletester]].
 
-Runtime dependencies, all in `dependencies` and never bundled: `@eslint/core`
+Runtime dependencies, all in `dependencies` and never bundled:
+`@typescript/native` (the `typed` rules, [[typed-rules]]), `@eslint/core`
 (types the public `.d.ts` names), `parse5` (template markup), and `oxc-parser`
 plus `oxc-resolver` (reading other files, see [[cross-file-detection]]).
