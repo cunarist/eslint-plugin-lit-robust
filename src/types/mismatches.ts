@@ -130,15 +130,25 @@ function isText(types: FileTypes, type: Type): boolean {
   );
 }
 
+/** What is wrong with a value that `name=${...}` cannot write as useful text. */
+export function lostText(types: FileTypes, name: string, value: Type[]): Mismatch | null {
+  const { checker } = types;
+  const lost = concreteParts(types, value).find((part) => !isText(types, part));
+  if (lost === undefined) {
+    return null;
+  }
+  const messageId = checker.isArrayLikeType(lost) ? "attributeList" : "attributeObject";
+  return { messageId, data: { name, type: checker.typeToString(lost) } };
+}
+
 /** What is wrong with a value in `name=${...}` on an element of the browser's own. */
 export function attributeMismatch(types: FileTypes, name: string, value: Type[]): Mismatch | null {
   const { checker, native } = types;
   const { TypeFlags } = native;
   const parts = concreteParts(types, value);
-  const lost = parts.find((part) => !isText(types, part));
-  if (lost !== undefined) {
-    const messageId = checker.isArrayLikeType(lost) ? "attributeList" : "attributeObject";
-    return { messageId, data: { name, type: checker.typeToString(lost) } };
+  const lost = lostText(types, name, value);
+  if (lost !== null) {
+    return lost;
   }
   const switches = TypeFlags.BooleanLike | TypeFlags.NumberLike | TypeFlags.String;
   const always = isBooleanAttribute(name)

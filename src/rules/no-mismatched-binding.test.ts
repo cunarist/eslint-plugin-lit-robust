@@ -32,6 +32,23 @@ declare global {
 }
 `,
     ],
+    [
+      "src/x-c.ts",
+      `import { LitElement } from "lit";
+import { property } from "lit/decorators.js";
+export const upper = {
+  fromAttribute: <T extends string | null>(value: T): T extends string ? Uppercase<T> : null =>
+    value as never,
+};
+export class XC extends LitElement {
+  @property({ converter: upper }) accessor mode: "ON" | "OFF" = "ON";
+  @property({ type: Number }) accessor size = 1;
+  @property({ type: Object }) accessor data = {};
+  @property({ type: Boolean }) accessor open = false;
+}
+declare global { interface HTMLElementTagNameMap { "x-c": XC } }
+`,
+    ],
     ["src/linted.ts", ""],
   ]),
 );
@@ -130,6 +147,12 @@ function withBoolean({ code, errors }: InvalidCase, name: string): InvalidCase {
   };
 }
 
+/** What an attribute misspelled as `onn` sets. */
+const MODE = `Type '"ONN"' is not assignable to type '"OFF" | "ON"'.`;
+/** Texts that Lit cannot read. */
+const PIXELS = new Map(Object.entries({ name: "size", text: '"1px"' }));
+const BROKEN = new Map(Object.entries({ name: "data", text: '"{a}"' }));
+
 testRule("no-mismatched-binding", noMismatchedBindingRule, {
   valid: [
     // Properties: literals stay literals, and the setter's type counts.
@@ -159,7 +182,10 @@ testRule("no-mismatched-binding", noMismatchedBindingRule, {
     passes('<a class=${classMap({ a: yes })} style=${styleMap({ color: "red" })}></a>'),
     passes('<a class="b ${classMap({ a: yes })}"></a>'),
     // A custom element converts its own attributes.
-    passes("<x-a options=${item} disabled=${yes}></x-a>"),
+    passes("<x-a options=${text} disabled=${yes}></x-a>"),
+    passes('<x-c mode="on" size="1" data="{}" open></x-c>'),
+    passes('<x-c mode=${yes ? "on" : live("off")} size=${count} ?open=${yes}></x-c>'),
+    passes('<x-c mode=${ifDefined(yes ? "on" : undefined)}></x-c>'),
     // Listeners.
     passes("<p @click=${run} @focus=${untyped} @blur=${null} @keyup=${nothing}></p>"),
     passes("<p @click=${yes ? run : undefined} @keyup=${live(run)} @blur=${some}></p>"),
@@ -226,6 +252,19 @@ testRule("no-mismatched-binding", noMismatchedBindingRule, {
       "title",
       "{ a: 1; }",
     ]),
+    unexpected("<x-c data=${item}></x-c>", "item", "attributeObject", ["data", "{ a: 1; }"]),
+    // Attributes of custom elements, as what their converters make of them.
+    unassignable('<x-c mode="onn"></x-c>', 'mode="onn"', MODE),
+    unassignable('<x-c mode=${"onn"}></x-c>', '"onn"', MODE),
+    unassignable('<x-c mode=${live("onn")}></x-c>', 'live("onn")', MODE),
+    unassignable('<x-c mode="o${"nn"}"></x-c>', 'mode="o${"nn"}"', MODE),
+    unexpected('<x-c open="false"></x-c>', 'open="false"', "falseAttribute", ["open"]),
+    withBoolean(
+      unexpected("<x-c open=${yes}></x-c>", "yes", "booleanAttribute", ["open", "boolean"]),
+      "open",
+    ),
+    fails('<x-c size="1px"></x-c>', 'size="1px"', "notNumber", PIXELS),
+    fails('<x-c data="{a}"></x-c>', 'data="{a}"', "notJson", BROKEN),
     // Listeners.
     unexpected("<p @click=${run()}></p>", "run()", "notListener", ["click", "void"]),
     unexpected("<p @click=${yes && run}></p>", "yes && run", "notListener", ["click", "false"]),
