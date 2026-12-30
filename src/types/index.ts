@@ -11,4 +11,8 @@ export { startTypes, stopTypes } from "./connection.ts";
 export * from "./elements.ts";
 export type { Answer, Question, TypeProblem } from "./questions.ts";
 export type * from "./template-model.ts";
+export { isCustomElement, isWhole } from "./template-model.ts";
+export * from "./literals.ts";
+export * from "./mismatches.ts";
+export * from "./rendered.ts";
 export * from "./typed-file.ts";

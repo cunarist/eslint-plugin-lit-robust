@@ -139,7 +139,12 @@ const NAMING: string[] = [
 /**
  * The `typed` preset - templates checked against TypeScript's types.
  */
-const TYPED: string[] = ["no-uncheckable-binding", "no-unknown-tag"];
+const TYPED: string[] = [
+  "no-mismatched-binding",
+  "no-nullable-attribute-binding",
+  "no-uncheckable-binding",
+  "no-unknown-tag",
+];
 
 /** The flat configs at `plugin.configs`, one per preset plus `all`. */
 interface LitConfigs {

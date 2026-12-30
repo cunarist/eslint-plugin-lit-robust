@@ -12,7 +12,7 @@
  * nested templates alike. The rest of the file stays as the author wrote it.
  */
 
-import type { Node } from "@typescript/native/ast";
+import type { Expression, Node } from "@typescript/native/ast";
 import type { Project, Type } from "@typescript/native/sync";
 
 import type { SourceRange } from "#helpers";
@@ -27,6 +27,8 @@ export interface Question {
   value: string;
   /** What `value` is assigned to, such as `propertyText(element, "size")`. */
   target?: string;
+  /** Instead of `target`, a call up to `value`, its last argument, such as `f("size", `. */
+  call?: string;
   /** The binding whose expression `value` holds, if any. */
   binding?: TemplateBinding;
 }
@@ -50,6 +52,8 @@ export interface Answer {
   problems: TypeProblem[];
   /** The type of `value`, as it is where it stands. */
   type: ReadType;
+  /** The type `target` or the parameter of `call` takes, the write type of a property. */
+  expected: ReadType;
 }
 
 /** A question in the virtual text, with where each part of it is. */
@@ -58,6 +62,7 @@ export interface PlacedQuestion {
   answer: Answer;
   start: number;
   valueStart: number;
+  valueEnd: number;
   end: number;
 }
 
@@ -78,7 +83,7 @@ const CANARY = "\n;(null! as { lit: 1 }).canary;\n";
 
 /** An unread answer, before TypeScript is asked. */
 export function emptyAnswer(): Answer {
-  return { problems: [], type: () => null };
+  return { problems: [], type: () => null, expected: () => null };
 }
 
 /** Builds a file's virtual copy with its questions in place. */
@@ -97,10 +102,12 @@ export function virtualText(text: string, asked: Map<Question, Answer>): Virtual
     virtual += `${text.slice(copied, at)}\${\n`;
     copied = at;
     const start = virtual.length;
-    virtual += question.target === undefined ? "" : `${question.target}=`;
+    virtual += question.call ?? (question.target === undefined ? "" : `${question.target}=`);
     const valueStart = virtual.length;
     virtual += `(${question.value})`;
-    placed.push({ question, answer, start, valueStart, end: virtual.length });
+    const valueEnd = virtual.length;
+    virtual += question.call === undefined ? "" : ")";
+    placed.push({ question, answer, start, valueStart, valueEnd, end: virtual.length });
     virtual += "\n}";
     shifts.push({ at, by: virtual.length - at });
   }
@@ -140,6 +147,18 @@ export function typeAt(
 ): Type | null {
   const root = program.getSourceFile(path);
   return root === undefined ? null : checker.getTypeAtLocation(nodeAt(root, ...range));
+}
+
+/** Whether a node is the parenthesized expression a question's `value` stands in. */
+function isValue(node: Node): node is Expression {
+  return "expression" in node;
+}
+
+/** The type that is expected of the expression that spans exactly a range of a file. */
+function expectedAt({ program, checker }: Project, path: string, range: SourceRange): Type | null {
+  const root = program.getSourceFile(path);
+  const node = root === undefined ? null : nodeAt(root, ...range);
+  return node !== null && isValue(node) ? (checker.getContextualType(node) ?? null) : null;
 }
 
 /** An error as `Diagnostic` holds it, with its whole message. */
@@ -191,9 +210,10 @@ export function answerQuestions(
     message: native.flattenDiagnosticMessage(error, "\n"),
   }));
   for (const placed of virtual.placed) {
-    const { answer, valueStart, end } = placed;
+    const { answer, valueStart, valueEnd } = placed;
     answer.problems = problemsOf(errors, placed, virtual.toVirtualOffset);
-    answer.type = (): Type | null => typeAt(project, path, [valueStart, end]);
+    answer.type = (): Type | null => typeAt(project, path, [valueStart, valueEnd]);
+    answer.expected = (): Type | null => expectedAt(project, path, [valueStart, valueEnd]);
   }
   return errors.some((error) => error.start >= virtual.canary);
 }

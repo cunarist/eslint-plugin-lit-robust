@@ -138,7 +138,10 @@ function runChecks(context: LitRuleContext, state: FileState, templates: Templat
       return answer;
     },
     addGap: (range, reason) => {
-      state.gaps.push({ scope: "BINDING", range, reason });
+      // Two rules can miss the same thing.
+      if (!state.gaps.some((gap) => gap.range === range && gap.reason === reason)) {
+        state.gaps.push({ scope: "BINDING", range, reason });
+      }
     },
   };
   try {
