@@ -55,11 +55,7 @@ const t = html`<div><span></div>`;
 const t2 = html`<div>a < b</div>`;
 const t3 = svg`<g><path /></gg>`;
 const s = css`a { color red; }`;
-const s2 = css`
-  a {
-    margin: 0;
-  }
-`;
+const s2 = css`a { width: calc(1px; }`;
 ```
 
 Examples of **correct** code for this rule:
