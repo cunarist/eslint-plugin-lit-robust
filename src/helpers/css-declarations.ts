@@ -1,6 +1,6 @@
 /** What can be told wrong about a declaration that sets a property, whatever its value means. */
 
-import { tokenTypes } from "css-tree";
+import { ident, tokenTypes } from "css-tree";
 
 import { isKnownProperty } from "./css-names.ts";
 import {
@@ -18,18 +18,26 @@ interface Span {
 }
 
 /**
- * Where a value goes on into the next declaration, as its name and `:`. No
- * property takes a `:` that no bracket holds, so a `;` is missing before it.
+ * Where a value goes on into the next declaration, as the known name and `:` of
+ * that one. Only a missing `;` puts them there. Another word may be part of the
+ * value, such as `progid:` in old filters.
  */
-function nextDeclaration(value: CssToken[]): Span | null {
+function nextDeclaration(value: CssToken[], source: string): Span | null {
   let depth = 0;
   for (const [index, token] of value.entries()) {
     if (opensBracket(token)) {
       depth += 1;
     } else if (closesBracket(token)) {
       depth -= 1;
-    } else if (depth === 0 && token.type === tokenTypes.Colon) {
-      return { start: (value[index - 1] ?? token).start, end: token.end };
+    }
+    const next = value[index + 1];
+    if (
+      depth === 0 &&
+      token.type === tokenTypes.Ident &&
+      next?.type === tokenTypes.Colon &&
+      isKnownProperty(ident.decode(source.slice(token.start, token.end)))
+    ) {
+      return { start: token.start, end: next.end };
     }
   }
   return null;
@@ -47,7 +55,7 @@ export function propertyProblems(source: string, opaque: string): CssProblem[] {
   if (name?.type !== tokenTypes.Ident || colon?.type !== tokenTypes.Colon) {
     return [];
   }
-  const written = source.slice(name.start, name.end);
+  const written = ident.decode(source.slice(name.start, name.end));
   if (written.includes(opaque) || written.startsWith("--")) {
     return [];
   }
@@ -60,7 +68,7 @@ export function propertyProblems(source: string, opaque: string): CssProblem[] {
     problems.push({ messageId: "cssEmptyValue", data: {}, start: name.start, end: colon.end });
   }
   // A bound text may end with the `;`.
-  const next = source.includes(opaque) ? null : nextDeclaration(value);
+  const next = source.includes(opaque) ? null : nextDeclaration(value, source);
   if (next !== null) {
     problems.push({ messageId: "cssMissingSemicolon", data: {}, ...next });
   }
