@@ -26,6 +26,14 @@ It reports a single place when:
 - the tag name is a binding, as static `html` allows;
 - the type of an element is `any`, often because its module is not installed;
 - the HTML parser leaves the binding out of the document;
+- the type of a bound value cannot be resolved, often because its module is not
+  installed. A value you typed `any` yourself passes;
+- an attribute gets an `unknown` value, or a `symbol` that may or may not be
+  `nothing`. Annotate the value, for example as `string | typeof nothing`;
+- a directive's `render` returns `unknown`;
+- the event of an event binding is wrapped in a generic type, as in a listener of
+  `CustomEvent<Details[K]>` or a handler `<T>(event: CustomEvent<T>) => void`;
+- a property, boolean or event binding is only a part of its value;
 - the source of an element does not settle whether it has an attribute, such as
   one whose `@property` options are computed;
 - nothing declares an event, but an element in the file comes from a package that

@@ -36,3 +36,18 @@ only with `ensurePrograms`. Snapshots do not watch the disk, so `projects.ts`
 compares modification times per file. A request is a round trip of about 0.5 ms,
 and a new snapshot costs a new checker, 15 to 60 ms, so a saved file without
 questions uses the shared one.
+
+**Ask only for errors.** `types.typeAt(types.file.path, expression.range)` gives
+the type of a bound value where it stands, with the same literals as a question.
+Only a property assignment and a directive with its literals kept are asked, so
+a file without either stays on the shared snapshot. `listenerEvent` reads the
+event from the overloads of the element's `addEventListener`. The API cannot
+fill in type parameters, so an event inside a generic type is a gap.
+
+**Bindings.** `renderedValue` turns a bound type into what Lit renders. A
+directive is any `DirectiveResult<C>` of lit-html, and `C` gives its `render`
+and `update`, so no directive is known by name. A contextual type does not keep
+the literal in `live("on")`, since `update` in lit-html infers `string` first.
+Asking about the text with `"on" as const` does. In lit-html 3 a `null` or
+`undefined` attribute is written as an empty text, never as `"undefined"`, and
+`nothing` in one part removes the whole attribute.

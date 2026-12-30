@@ -99,6 +99,13 @@ function stateOf(context: LitRuleContext): FileState {
   return state;
 }
 
+/** Adds a gap in a binding, once when several rules miss the same thing. */
+function addGapOnce(gaps: Gap[], range: SourceRange, reason: string): void {
+  if (!gaps.some((gap) => gap.range === range && gap.reason === reason)) {
+    gaps.push({ scope: "BINDING", range, reason });
+  }
+}
+
 /** The types of a file for its report steps, with offsets as its author sees them. */
 function liveTypes(
   { native }: Connection,
@@ -109,6 +116,7 @@ function liveTypes(
   return {
     native,
     checker: project.checker,
+    program: project.program,
     file,
     typeAt: (path, [start, end]) =>
       path === file.path
@@ -138,7 +146,7 @@ function runChecks(context: LitRuleContext, state: FileState, templates: Templat
       return answer;
     },
     addGap: (range, reason) => {
-      state.gaps.push({ scope: "BINDING", range, reason });
+      addGapOnce(state.gaps, range, reason);
     },
   };
   try {

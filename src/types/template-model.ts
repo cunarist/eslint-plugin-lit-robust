@@ -81,6 +81,11 @@ export interface TemplateModel {
   bindings: TemplateBinding[];
 }
 
+/** Whether an attribute is one binding and nothing around it. */
+export function isWhole({ strings }: TemplateAttribute): boolean {
+  return strings.length === 2 && strings.every((text) => text === "");
+}
+
 /** A name for a tag that is a binding, short enough to fit any placeholder. */
 const BOUND_TAG = "lit-bound";
 

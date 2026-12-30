@@ -1,11 +1,5 @@
 import { docsUrl, type LitRule, rangeLoc } from "#helpers";
-import { checkTemplates, knownType, propertyText } from "#types";
-
-/**
- * TypeScript's errors for a property that does not exist: without and with a
- * close name, and for a name that only fits in brackets.
- */
-const MISSING_PROPERTY = new Set<number>([2339, 2551, 7053]);
+import { checkTemplates, knownType, MISSING_PROPERTY, propertyText } from "#types";
 
 /**
  * `no-unknown-property` - rejects a `.prop=` binding for a property the type

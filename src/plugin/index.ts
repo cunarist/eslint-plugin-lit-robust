@@ -140,6 +140,8 @@ const NAMING: string[] = [
  * The `typed` preset - templates checked against TypeScript's types.
  */
 const TYPED: string[] = [
+  "no-mismatched-binding",
+  "no-nullable-attribute-binding",
   "no-uncheckable-binding",
   "no-unknown-attribute",
   "no-unknown-event",

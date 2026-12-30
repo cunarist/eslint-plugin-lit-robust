@@ -8,7 +8,7 @@ and follow it before reasoning or responding.
 ## Project
 
 - **eslint-plugin-lit-robust**: lint rules for Lit web components. One
-  ESLint plugin that also runs under Oxlint. Namespace `lit-robust`, 90
+  ESLint plugin that also runs under Oxlint. Namespace `lit-robust`, 92
   rules in six presets (`core`, `strict`, `dom-ref`, `reactive-controller`,
   `naming`, `typed`).
 - The package has 2 entries, each with only a default export, the same plugin:
