@@ -3,7 +3,7 @@
  * that the DOM types declare and custom elements add to.
  */
 
-import type { Checker, Type } from "@typescript/native/sync";
+import type { Checker, Program, Type } from "@typescript/native/sync";
 
 import type { SourceRange } from "#helpers";
 
@@ -30,6 +30,7 @@ export type TypeAt = (path: string, range: SourceRange) => Type | null;
 export interface FileTypes {
   native: Native;
   checker: Checker;
+  program: Program;
   /** The linted file, as the host holds it. */
   file: CheckedText;
   typeAt: TypeAt;

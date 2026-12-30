@@ -99,19 +99,15 @@ export const noNullableAttributeBindingRule: LitRule = {
     },
   },
   create(context) {
-    return checkTemplates(context, ({ templates, ask, bindingText, addGap }) => {
-      const asked = templates
-        .flatMap(({ bindings }) => bindings)
-        .filter(({ kind }) => kind === "ATTRIBUTE")
-        .map((binding) => {
-          const { template } = binding;
-          return { binding, value: ask({ template, value: bindingText(binding), binding }) };
-        });
+    return checkTemplates(context, ({ templates, addGap }) => {
+      const bindings = templates
+        .flatMap((template) => template.bindings)
+        .filter(({ kind }) => kind === "ATTRIBUTE");
       return (types) => {
         const { TypeFlags } = types.native;
-        for (const { binding, value } of asked) {
+        for (const binding of bindings) {
           const { attribute, expression } = binding;
-          const type = value.type();
+          const type = types.typeAt(types.file.path, expression.range);
           if (type === null || attribute === null) {
             continue;
           }

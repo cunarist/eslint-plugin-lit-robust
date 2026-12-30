@@ -116,6 +116,7 @@ function liveTypes(
   return {
     native,
     checker: project.checker,
+    program: project.program,
     file,
     typeAt: (path, [start, end]) =>
       path === file.path

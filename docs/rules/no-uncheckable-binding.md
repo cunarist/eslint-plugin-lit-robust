@@ -31,6 +31,8 @@ It reports a single place when:
 - an attribute gets an `unknown` value, or a `symbol` that may or may not be
   `nothing`. Annotate the value, for example as `string | typeof nothing`;
 - a directive's `render` returns `unknown`;
+- the event of an event binding is wrapped in a generic type, as in a listener of
+  `CustomEvent<Details[K]>` or a handler `<T>(event: CustomEvent<T>) => void`;
 - a property, boolean or event binding is only a part of its value;
 - the source of an element does not settle whether it has an attribute, such as
   one whose `@property` options are computed;

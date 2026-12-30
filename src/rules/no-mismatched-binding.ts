@@ -7,7 +7,7 @@ import {
   booleanMismatch,
   checkTemplates,
   elementMismatch,
-  elementText,
+  eventGap,
   eventMismatch,
   type FileTypes,
   type Mismatch,
@@ -21,20 +21,25 @@ import {
   isOpen,
   isWhole,
   knownType,
+  listenerEvent,
   literalText,
   type TemplateBinding,
   type TypedFile,
 } from "#types";
 
-/** A binding with what TypeScript was asked about it. */
+/** What TypeScript was asked about a property binding. */
+interface AskedProperty {
+  /** Its value, as assigned to the property. */
+  value: Answer;
+  /** The same with its literals kept, for a directive made on the spot. */
+  directive: Answer | null;
+}
+
+/** A binding to check. */
 interface Asked {
   binding: TemplateBinding;
-  /** Its value, in a property binding as assigned to the property. */
-  value: Answer;
-  /** The same with its literals kept, for a directive made in a property binding. */
-  directive: Answer | null;
-  /** What `addEventListener` takes, for an event binding. */
-  listener: Answer | null;
+  /** The questions of a property binding. The type of any other is read where it stands. */
+  property: AskedProperty | null;
 }
 
 /** Asks what is needed to check one binding. `null` when there is nothing to check. */
@@ -44,42 +49,25 @@ function askBinding(
   source: string,
 ): Asked | null {
   const { template, kind, attribute, expression } = binding;
-  const value = bindingText(binding);
-  if (kind === "CHILD") {
-    return { binding, value: ask({ template, value, binding }), directive: null, listener: null };
-  }
   if (attribute === null) {
-    return null;
+    return kind === "CHILD" ? { binding, property: null } : null;
   }
-  const { element, name } = attribute;
   if (kind !== "ELEMENT" && kind !== "ATTRIBUTE" && !isWhole(attribute)) {
     addGap(expression.range, "it is only a part of the value");
     return null;
   }
-  const isProperty = kind === "PROPERTY";
-  const target = isProperty ? propertyText(element, name) : undefined;
-  const literals = isProperty ? literalText(source, expression) : null;
+  if (kind !== "PROPERTY") {
+    return { binding, property: null };
+  }
+  const target = propertyText(attribute.element, attribute.name);
+  const literals = literalText(source, expression);
   return {
     binding,
-    value: ask({ template, value, binding, ...(target === undefined ? {} : { target }) }),
-    directive: literals === null ? null : ask({ template, value: literals, binding }),
-    listener: null,
+    property: {
+      value: ask({ template, value: bindingText(binding), binding, target }),
+      directive: literals === null ? null : ask({ template, value: literals, binding }),
+    },
   };
-}
-
-/** Asks what each event takes, once for all bindings of the same event and tag. */
-function askListeners({ ask }: TypedFile, bindings: Asked[]): void {
-  const answers = new Map<string, Answer>();
-  for (const asked of bindings) {
-    const { template, kind, attribute } = asked.binding;
-    if (kind === "EVENT" && attribute !== null) {
-      const { element, name } = attribute;
-      const call = `${elementText(element)}.addEventListener(${JSON.stringify(name)}, `;
-      const answer = answers.get(call) ?? ask({ template, value: "null!", call });
-      answers.set(call, answer);
-      asked.listener = answer;
-    }
-  }
 }
 
 /**
@@ -98,12 +86,12 @@ function partsWithNothing({ checker }: FileTypes, { parts, hasNothing }: Rendere
 }
 
 /** The mismatches of a property binding, with what a directive in it renders. */
-function propertyMismatches(types: FileTypes, asked: Asked, rendered: Rendered): Mismatch[] {
+function propertyMismatches(types: FileTypes, value: Answer, rendered: Rendered): Mismatch[] {
   const { checker } = types;
   if (!rendered.replaced) {
-    return assignmentMismatches(asked.value);
+    return assignmentMismatches(value);
   }
-  const expected = asked.value.expected();
+  const expected = value.expected();
   if (expected === null) {
     return [];
   }
@@ -141,7 +129,8 @@ function found(mismatch: Mismatch | null): Mismatch[] {
 
 /** The mismatches of the value itself, by the kind of its binding. */
 function valueMismatches(types: FileTypes, asked: Asked, rendered: Rendered): Mismatch[] {
-  const { kind, attribute } = asked.binding;
+  const { binding, property } = asked;
+  const { kind, attribute } = binding;
   if (attribute === null) {
     return [];
   }
@@ -149,13 +138,11 @@ function valueMismatches(types: FileTypes, asked: Asked, rendered: Rendered): Mi
   const { parts } = rendered;
   switch (kind) {
     case "PROPERTY":
-      return propertyMismatches(types, asked, rendered);
+      return property === null ? [] : propertyMismatches(types, property.value, rendered);
     case "BOOLEAN_ATTRIBUTE":
       return found(booleanMismatch(types, name, partsWithNothing(types, rendered)));
-    case "EVENT": {
-      const listener = asked.listener?.expected() ?? null;
-      return found(eventMismatch(types, { name, listener }, parts));
-    }
+    case "EVENT":
+      return found(eventMismatch(types, name, listenerEvent(types, element, name), parts));
     case "ELEMENT":
       return found(elementMismatch(types, rendered));
     default:
@@ -176,7 +163,7 @@ function isOnUnknownElement(types: FileTypes, { kind, element }: TemplateBinding
 /** Why a value cannot be checked in its binding, or `null` when it can. */
 function gapOf(
   types: FileTypes,
-  { kind, element }: TemplateBinding,
+  { kind, element, attribute }: TemplateBinding,
   rendered: Rendered,
 ): string | null {
   switch (kind) {
@@ -192,14 +179,21 @@ function gapOf(
         concreteParts(types, rendered.parts).some((part) => isOpen(types, part));
       return rendered.gap ?? (isUnknown ? "the type of its value says nothing about it" : null);
     }
+    case "EVENT": {
+      const event =
+        attribute === null ? null : listenerEvent(types, attribute.element, attribute.name);
+      return rendered.gap ?? (event === null ? null : eventGap(types, event, rendered.parts));
+    }
     default:
       return rendered.gap;
   }
 }
 
 /** The type of a bound value, with the literals in a directive kept where they can be. */
-function valueType({ value, directive }: Asked): Type | null {
-  return directive?.type() ?? value.type();
+function valueType({ typeAt, file }: FileTypes, { binding, property }: Asked): Type | null {
+  return property === null
+    ? typeAt(file.path, binding.expression.range)
+    : (property.directive?.type() ?? property.value.type());
 }
 
 /**
@@ -244,11 +238,10 @@ export const noMismatchedBindingRule: LitRule = {
         .flatMap((template) => template.bindings)
         .map((binding) => askBinding(file, binding, context.sourceCode.text))
         .filter((asked) => asked !== null);
-      askListeners(file, bindings);
       return (types) => {
         for (const asked of bindings) {
           const { binding } = asked;
-          const type = isOnUnknownElement(types, binding) ? null : valueType(asked);
+          const type = isOnUnknownElement(types, binding) ? null : valueType(types, asked);
           if (type === null) {
             continue;
           }

@@ -29,13 +29,18 @@ const allRule: RuleDefinition = {
   },
 };
 
-const NAMES = `import { html, nothing } from "lit";
+const NAMES = `import { html, LitElement, nothing } from "lit";
 import { Directive, directive } from "lit/directive.js";
 import { ref } from "lit/directives/ref.js";
 import { gone } from "not-installed";
 class Odd extends Directive { render(): unknown { return 1; } }
 const odd = directive(Odd);
 declare const some: any, unsure: unknown, token: symbol, text: string;
+declare function pick<T>(event: CustomEvent<T>): void;
+class XA extends LitElement {
+  declare addEventListener: <K extends "a">(type: K, listener: (event: CustomEvent<K>) => void) => void;
+}
+declare global { interface HTMLElementTagNameMap { "x-a": XA } }
 `;
 
 /** A file whose only template holds the given markup. */
@@ -76,5 +81,15 @@ testRule("binding-gaps", allRule, {
     ),
     gap("<p title=${unsure}></p>", "unsure", "the type of its value says nothing about it"),
     gap('<p ?hidden="a ${text}"></p>', "text", "it is only a part of the value"),
+    gap(
+      "<x-a @a=${pick}></x-a>",
+      "pick",
+      "the `addEventListener` of its element is too generic to tell the event",
+    ),
+    gap(
+      "<p @click=${pick}></p>",
+      "pick",
+      "its listener is too generic to tell what event it takes",
+    ),
   ],
 });
