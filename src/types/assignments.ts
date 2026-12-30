@@ -5,11 +5,12 @@
 
 import type { Type } from "@typescript/native/sync";
 
-import type { FileTypes } from "./elements.ts";
-import { MISSING_PROPERTY } from "./elements.ts";
+import { isSettled, settableType } from "./at-hand.ts";
+import { type FileTypes, MISSING_PROPERTY } from "./elements.ts";
 import type { Mismatch } from "./mismatches.ts";
 import type { Answer } from "./questions.ts";
 import type { Rendered } from "./rendered.ts";
+import type { TemplateBinding } from "./template-model.ts";
 
 /** The mismatches TypeScript reports for a value assigned to a property. */
 function assignmentMismatches({ problems }: Answer): Mismatch[] {
@@ -21,6 +22,21 @@ function assignmentMismatches({ problems }: Answer): Mismatch[] {
 /** What a value renders, with the `undefined` that stands for `nothing`. */
 export function partsWithNothing({ checker }: FileTypes, { parts, hasNothing }: Rendered): Type[] {
   return hasNothing ? [...parts, checker.getUndefinedType()] : parts;
+}
+
+/** Whether a value fits its property by the types at hand. `false` is not a no, it has to be asked. */
+export function fitsProperty(
+  types: FileTypes,
+  { attribute, expression }: TemplateBinding,
+  value: Type,
+  rendered: Rendered,
+): boolean {
+  if (attribute === null || !isSettled(types, expression)) {
+    return false;
+  }
+  const type = settableType(types, attribute.element, attribute.name);
+  const parts = rendered.replaced ? partsWithNothing(types, rendered) : [value];
+  return type !== null && parts.every((part) => types.checker.isTypeAssignableTo(part, type));
 }
 
 /** The mismatches of a property binding, with what a directive in it renders. */

@@ -5,6 +5,8 @@
  */
 
 export * from "./assignments.ts";
+export * from "./asked-bindings.ts";
+export { canBeSilenced } from "./at-hand.ts";
 export * from "./attributes.ts";
 export type { ReactiveProperty } from "./class-attributes.ts";
 export type { Located } from "./class-source.ts";
