@@ -69,7 +69,7 @@ and follow it before reasoning or responding.
   visitor's node parameter annotated. Runtime dependencies are only
   `@eslint/core` (types), `parse5`, `css-tree`, `vscode-css-languageservice`
   (its CSS names only), `@typescript/native`, `oxc-parser`,
-  `oxc-resolver`, `html-element-attributes`, and `svg-element-attributes`, in
+  `oxc-resolver`, `@markuplint/html-spec`, `html-element-attributes`, and `svg-element-attributes`, in
   `dependencies` and never bundled.
 - Only the rules of the `typed` config use type information, through `#types`,
   which runs the plugin's own TypeScript 7 (`@typescript/native`). Nothing else

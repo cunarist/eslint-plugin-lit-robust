@@ -26,6 +26,9 @@ runs. This rule checks each value for what Lit does with it.
   lists are reported. An attribute that HTML defines as boolean, such as
   `disabled`, is on whatever the value, so anything but a literal text is
   reported there. `aria-expanded=${true}` is fine.
+- An attribute of the browser's own that takes one word of a closed list, such as
+  `type` on `<input>`, is reported for any other word, `attr="text"` included. See
+  [Words](#words).
 - An attribute that sets a property of a custom element, `attr="text"` included,
   is checked as what its converter makes of the text, assigned to the property.
   See [Converters](#converters).
@@ -57,6 +60,7 @@ const save = (event: KeyboardEvent): void => {};
 const view = html`
   <input .value=${user} title=${user} />
   <button disabled=${isBusy} @click=${save}></button>
+  <input type="txet" />
 `;
 ```
 
@@ -72,8 +76,22 @@ const save = (event: MouseEvent): void => {};
 const view = html`
   <input .value=${user.name} title=${user.name} />
   <button ?disabled=${isBusy} @click=${save}></button>
+  <input type="text" />
 `;
 ```
+
+### Words
+
+The lists come from
+[`@markuplint/html-spec`](https://github.com/markuplint/markuplint/tree/main/packages/%40markuplint/html-spec),
+which follows the HTML standard. A bound value is checked when its type is a
+literal or a union of literals. A plain `string` is not reported.
+
+- Case counts only where HTML says so, as in `type` on `<ol>`.
+- An empty text always passes, since it stands for the default.
+- Attributes that take more than a list are not checked, such as `target`, `rel`,
+  `autocomplete` on `<input>` and `type` on `<script>`. Neither are experimental
+  and deprecated ones.
 
 ### Converters
 

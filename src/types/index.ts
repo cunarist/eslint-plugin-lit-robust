@@ -17,6 +17,7 @@ export * from "./elements.ts";
 export * from "./events.ts";
 export * from "./slots.ts";
 export { nativeAttributes } from "./native-attributes.ts";
+export { checkNativeValues } from "./native-values.ts";
 export type { Answer, Question, TypeProblem } from "./questions.ts";
 export type * from "./template-model.ts";
 export { isWhole } from "./template-model.ts";

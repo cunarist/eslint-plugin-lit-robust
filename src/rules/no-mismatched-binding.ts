@@ -9,6 +9,7 @@ import {
   booleanMismatch,
   canBeSilenced,
   checkConversions,
+  checkNativeValues,
   checkTemplates,
   elementMismatch,
   eventGap,
@@ -156,6 +157,7 @@ export const noMismatchedBindingRule: LitRule = {
         'Unexpected `"false"` in `{{name}}`, which any value turns on. Leave the attribute out instead.',
       notNumber: "Unexpected {{text}} in `{{name}}`, which Lit reads as a number.",
       notJson: "Unexpected {{text}} in `{{name}}`, which Lit reads as JSON.",
+      word: "Unexpected {{text}} in `{{name}}`, which takes {{words}}.",
       useBoolean: "Bind it with `?{{name}}`.",
       notListener:
         "Unexpected `{{type}}` in `@{{name}}`, which takes a function or an object with a `handleEvent` method.",
@@ -190,9 +192,11 @@ export const noMismatchedBindingRule: LitRule = {
             });
           }
         }
-        checkConversions(file, types, known, (attribute, mismatch) => {
+        const reportOne = (attribute: TemplateAttribute, mismatch: Mismatch): void => {
           reportAttribute(context, attribute, mismatch);
-        });
+        };
+        checkConversions(file, types, known, reportOne);
+        checkNativeValues(file, types, known, reportOne);
       };
     });
   },

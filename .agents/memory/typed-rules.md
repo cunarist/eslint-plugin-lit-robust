@@ -69,3 +69,11 @@ has to be exported. `satisfies unknown` around the call keeps the property's typ
 from choosing the type argument. The questions are known only once the first round
 has types, so `afterAnswers` adds a second round. Only files with such a converter
 or a value that already failed pay for it, about 35 ms each.
+
+**Native words (user's request, 2026-12-30).** `src/types/native-values.ts` takes
+the closed lists from `@markuplint/html-spec`, the only source that says whether
+an attribute takes just a list. `vscode-html-languageservice` has no such mark and
+an old `inputmode`, and `html-validate` takes 12 MB. A false report is worse than a
+miss, so whatever the data marks as conditional, experimental, deprecated or
+non-standard is not checked, and `OPEN_IN_BROWSERS` names the three attributes the
+standard limits more than browsers do.
