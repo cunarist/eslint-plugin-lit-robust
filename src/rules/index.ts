@@ -44,9 +44,11 @@ import { noLegacyImportsRule } from "./no-legacy-imports.ts";
 import { noLegacyTemplateSyntaxRule } from "./no-legacy-template-syntax.ts";
 import { noLightDomRule } from "./no-light-dom.ts";
 import { noManualUpdateRule } from "./no-manual-update.ts";
+import { noMismatchedBindingRule } from "./no-mismatched-binding.ts";
 import { noMismatchedPropertyTypeRule } from "./no-mismatched-property-type.ts";
 import { noMultipleDefaultSlotsRule } from "./no-multiple-default-slots.ts";
 import { noNativeAttributesRule } from "./no-native-attributes.ts";
+import { noNullableAttributeBindingRule } from "./no-nullable-attribute-binding.ts";
 import { noPartialPropertyBindingRule } from "./no-partial-property-binding.ts";
 import { noPrivatePropertiesRule } from "./no-private-properties.ts";
 import { noPropertyAssignmentInConstructorRule } from "./no-property-assignment-in-constructor.ts";
@@ -144,9 +146,11 @@ export const rules = new Map<string, LitRule>([
   ["no-legacy-template-syntax", noLegacyTemplateSyntaxRule],
   ["no-light-dom", noLightDomRule],
   ["no-manual-update", noManualUpdateRule],
+  ["no-mismatched-binding", noMismatchedBindingRule],
   ["no-mismatched-property-type", noMismatchedPropertyTypeRule],
   ["no-multiple-default-slots", noMultipleDefaultSlotsRule],
   ["no-native-attributes", noNativeAttributesRule],
+  ["no-nullable-attribute-binding", noNullableAttributeBindingRule],
   ["no-partial-property-binding", noPartialPropertyBindingRule],
   ["no-private-properties", noPrivatePropertiesRule],
   ["no-property-assignment-in-constructor", noPropertyAssignmentInConstructorRule],

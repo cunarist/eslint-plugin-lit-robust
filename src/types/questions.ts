@@ -12,7 +12,7 @@
  * nested templates alike. The rest of the file stays as the author wrote it.
  */
 
-import type { Node } from "@typescript/native/ast";
+import type { Expression, Node } from "@typescript/native/ast";
 import type { Project, Type } from "@typescript/native/sync";
 
 import type { SourceRange } from "#helpers";
@@ -50,6 +50,8 @@ export interface Answer {
   problems: TypeProblem[];
   /** The type of `value`, as it is where it stands. */
   type: ReadType;
+  /** The type `target` takes, the write type of a property. */
+  expected: ReadType;
 }
 
 /** A question in the virtual text, with where each part of it is. */
@@ -78,7 +80,7 @@ const CANARY = "\n;(null! as { lit: 1 }).canary;\n";
 
 /** An unread answer, before TypeScript is asked. */
 export function emptyAnswer(): Answer {
-  return { problems: [], type: () => null };
+  return { problems: [], type: () => null, expected: () => null };
 }
 
 /** Builds a file's virtual copy with its questions in place. */
@@ -142,6 +144,18 @@ export function typeAt(
   return root === undefined ? null : checker.getTypeAtLocation(nodeAt(root, ...range));
 }
 
+/** Whether a node is the parenthesized expression a question's `value` stands in. */
+function isValue(node: Node): node is Expression {
+  return "expression" in node;
+}
+
+/** The type that is expected of the expression that spans exactly a range of a file. */
+function expectedAt({ program, checker }: Project, path: string, range: SourceRange): Type | null {
+  const root = program.getSourceFile(path);
+  const node = root === undefined ? null : nodeAt(root, ...range);
+  return node !== null && isValue(node) ? (checker.getContextualType(node) ?? null) : null;
+}
+
 /** An error as `Diagnostic` holds it, with its whole message. */
 interface FoundError {
   start: number;
@@ -194,6 +208,7 @@ export function answerQuestions(
     const { answer, valueStart, end } = placed;
     answer.problems = problemsOf(errors, placed, virtual.toVirtualOffset);
     answer.type = (): Type | null => typeAt(project, path, [valueStart, end]);
+    answer.expected = (): Type | null => expectedAt(project, path, [valueStart, end]);
   }
   return errors.some((error) => error.start >= virtual.canary);
 }

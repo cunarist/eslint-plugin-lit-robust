@@ -3,7 +3,8 @@
  * in 2 steps, so that one virtual text and one request serve them all:
  *
  * 1. `ask`: each rule looks at the templates and asks its questions.
- * 2. `report`: with TypeScript's answers in, each rule reports.
+ * 2. `report`: with TypeScript's answers in, each rule reports. What it can
+ *    only ask now goes through `afterAnswers`, in one more round.
  *
  * Both run at the first `Program:exit` of the file, for every typed rule that
  * is on. A file without a markup template never reaches TypeScript.
@@ -63,15 +64,27 @@ export interface TypedFile {
   /** The file's markup templates, nested ones included. */
   templates: TemplateModel[];
   bindingText: BindingText;
+  /** Asks in the ask step, or in a report step for the one given to `afterAnswers`. */
   ask: AskQuestion;
+  /** Adds a report step, run once the questions asked during this one are answered. */
+  afterAnswers: AfterAnswers;
   addGap: AddGap;
 }
 
 /** The report step of a rule, called with the file's types only when there are any. */
 export type ReportTypes = (types: FileTypes) => void;
 
+/** Adds a report step that needs the answers to questions of an earlier one. */
+export type AfterAnswers = (report: ReportTypes) => void;
+
 /** The ask step of a rule. Returns its report step. */
 export type TypedCheck = (file: TypedFile) => ReportTypes;
+
+/** Questions that share one request, with the report steps that read the answers. */
+interface Round {
+  asked: Map<Question, Answer>;
+  reports: ReportTypes[];
+}
 
 /** Receives every gap of a file once all rules have reported. */
 export type ReportGaps = (gaps: Gap[]) => void;
@@ -107,6 +120,13 @@ function stateOf(context: LitRuleContext): FileState {
   return state;
 }
 
+/** Adds a gap in a binding, once when several rules miss the same thing. */
+function addGapOnce(gaps: Gap[], range: SourceRange, reason: string): void {
+  if (!gaps.some((gap) => gap.range === range && gap.reason === reason)) {
+    gaps.push({ scope: "BINDING", range, reason });
+  }
+}
+
 /** The types of a file for its report steps, with offsets as its author sees them. */
 function liveTypes(
   { native }: Connection,
@@ -117,12 +137,33 @@ function liveTypes(
   return {
     native,
     checker: project.checker,
+    program: project.program,
     file,
     typeAt: (path, [start, end]) =>
       path === file.path
         ? typeAt(project, path, [toVirtualOffset(start), toVirtualOffset(end)])
         : typeAt(project, path, [start, end]),
   };
+}
+
+/** Answers a round's questions and runs its reports. Answers why when TypeScript cannot. */
+function runRound(
+  connection: Connection,
+  { path, text }: CheckedText,
+  { asked, reports }: Round,
+): string {
+  const virtual = virtualText(text, asked);
+  let reason = "";
+  const unavailable = withProject(connection, { path, text: virtual.text }, (project) => {
+    if (asked.size > 0 && !answerQuestions(connection.native, project, path, virtual)) {
+      reason = "TypeScript reports no errors in it, as `@ts-nocheck` asks";
+    }
+    const types = liveTypes(connection, project, { path, text }, virtual);
+    for (const report of reports) {
+      report(types);
+    }
+  });
+  return unavailable?.reason ?? reason;
 }
 
 /** Runs both steps of every rule. Answers why when TypeScript has no answers. */
@@ -135,39 +176,33 @@ function runChecks(context: LitRuleContext, state: FileState, templates: Templat
   if (isUnavailable(connection)) {
     return connection.reason;
   }
-  const { native } = connection;
-  const asked = new Map<Question, Answer>();
+  let round: Round = { asked: new Map(), reports: [] };
   const file: TypedFile = {
     templates,
     bindingText: ({ expression }) => context.sourceCode.text.slice(...expression.range),
     ask: (question) => {
       const answer = emptyAnswer();
-      asked.set(question, answer);
+      round.asked.set(question, answer);
       return answer;
     },
+    afterAnswers: (report) => {
+      round.reports.push(report);
+    },
     addGap: (range, reason) => {
-      state.gaps.push({ scope: "BINDING", range, reason });
+      addGapOnce(state.gaps, range, reason);
     },
   };
   try {
-    const reports = state.checks.map((check) => check(file));
-    const virtual = virtualText(context.sourceCode.text, asked);
+    round.reports.push(...state.checks.map((check) => check(file)));
+    // Most files need one round. A second one asks about the converters that
+    // only the types of the first could tell.
     let reason = "";
-    const unavailable = withProject(connection, { path, text: virtual.text }, (project) => {
-      if (asked.size > 0 && !answerQuestions(native, project, path, virtual)) {
-        reason = "TypeScript reports no errors in it, as `@ts-nocheck` asks";
-      }
-      const types = liveTypes(
-        connection,
-        project,
-        { path, text: context.sourceCode.text },
-        virtual,
-      );
-      for (const report of reports) {
-        report(types);
-      }
-    });
-    return unavailable?.reason ?? reason;
+    while (round.reports.length > 0 && reason === "") {
+      const current = round;
+      round = { asked: new Map(), reports: [] };
+      reason = runRound(connection, { path, text: context.sourceCode.text }, current);
+    }
+    return reason;
   } catch (error) {
     if (!isAlive(connection)) {
       stopTypes();

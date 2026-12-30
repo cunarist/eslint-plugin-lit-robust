@@ -42,3 +42,26 @@ questions uses the shared one.
 
 **Slots and property types.** Both follow `lit-analyzer --strict` on what stays
 silent: an element that documents no slots, and `null` in a property type.
+
+**Ask only for errors.** `types.typeAt(types.file.path, expression.range)` gives
+the type of a bound value where it stands, with the same literals as a question.
+Only a property assignment and a directive with its literals kept are asked, so
+a file without either stays on the shared snapshot. `listenerEvent` reads the
+event from the overloads of the element's `addEventListener`. The API cannot
+fill in type parameters, so an event inside a generic type is a gap.
+
+**Bindings.** `renderedValue` turns a bound type into what Lit renders. A
+directive is any `DirectiveResult<C>` of lit-html, and `C` gives its `render`
+and `update`, so no directive is known by name. A contextual type does not keep
+the literal in `live("on")`, since `update` in lit-html infers `string` first.
+Asking about the text with `"on" as const` does. In lit-html 3 a `null` or
+`undefined` attribute is written as an empty text, never as `"undefined"`, and
+`nothing` in one part removes the whole attribute.
+
+**Converters.** `src/types/converters.ts` reads signatures only, never a name or a
+body (user's rule). One plain signature gives its return type at once. A generic or
+overloaded one is called by TypeScript, through `typeof import("file").name`, so it
+has to be exported. `satisfies unknown` around the call keeps the property's type
+from choosing the type argument. The questions are known only once the first round
+has types, so `afterAnswers` adds a second round. Only files with such a converter
+or a value that already failed pay for it, about 35 ms each.
