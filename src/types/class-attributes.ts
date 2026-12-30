@@ -55,6 +55,9 @@ const ATTRIBUTE_READERS = new Set<string>([
   "toggleAttribute",
 ]);
 
+/** The attributes the browser gives a form-associated custom element. */
+const FORM_ATTRIBUTES: string[] = ["disabled", "form", "name", "readonly"];
+
 /** The files that are compiled output. */
 const JAVASCRIPT_FILE: RegExp = /\.[cm]?js$/u;
 
@@ -189,6 +192,11 @@ class ClassReader {
       }
       for (const [name, value] of entries ?? []) {
         this.#addProperty(name, objectEntries(value), null);
+      }
+    }
+    if (this.#setup.statics.has("formAssociated")) {
+      for (const name of FORM_ATTRIBUTES) {
+        this.found.names.add(name);
       }
     }
     const observed = this.#setup.statics.get("observedAttributes");

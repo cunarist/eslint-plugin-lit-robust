@@ -21,8 +21,9 @@ import {
 } from "./class-attributes.ts";
 import { classChain, followBinding, type Followed } from "./class-source.ts";
 import { documentedNames } from "./documentation.ts";
-import { elementType, type FileTypes } from "./elements.ts";
+import { type FileTypes, knownType } from "./elements.ts";
 import { type ManifestElement, manifestElement } from "./manifest.ts";
+import { diskState } from "./projects.ts";
 import type { TemplateElement } from "./template-model.ts";
 
 /** What an attribute of an element is. */
@@ -44,15 +45,13 @@ interface ElementAttributes {
   /** Why the classes do not say everything, or `null`. */
   gap: string | null;
   manifest: ManifestElement | null;
-  /** The names in its JSDoc. */
-  documented: Set<string>;
 }
 
 /** The JSDoc tags that name an attribute. */
 const ATTRIBUTE_TAGS = new Set<string>(["attr", "attribute"]);
 
-/** What was read for each element type of a file, by type id, as long as its types live. */
-const elements = new WeakMap<FileTypes, Map<number, ElementAttributes>>();
+/** What was read for each element, by tag and class, as long as the files on disk are the same. */
+const elements = new WeakMap<object, Map<string, ElementAttributes>>();
 
 /** Whether an element is a custom one, which only HTML has. */
 export function isCustomElement({ tag, namespace }: TemplateElement): boolean {
@@ -96,32 +95,38 @@ function classGap(end: Followed, classes: ClassAttributes[]): string | null {
     : null;
 }
 
-/** Reads all sources on an element type, once per linted file. */
-function elementAttributes(types: FileTypes, type: Type, tag: string): ElementAttributes {
-  const known = elements.get(types) ?? new Map<number, ElementAttributes>();
-  elements.set(types, known);
-  const cached = known.get(type.id);
-  if (cached !== undefined) {
-    return cached;
-  }
+/** Reads all sources on an element type. */
+function readElement(types: FileTypes, type: Type, tag: string): ElementAttributes {
   const { classes, end } = classChain(elementClass(types, type));
   const read = classes.map((located) => classAttributes(located));
   const [file] = declarationFiles(type);
-  const found: ElementAttributes = {
+  return {
     classes: read,
     gap: classGap(end, read),
     manifest: file === undefined ? null : manifestElement(file, tag),
-    documented: documentedNames(types, type, ATTRIBUTE_TAGS),
   };
-  known.set(type.id, found);
-  return found;
+}
+
+/** Reads all sources on an element type once, unless the linted file declares it. */
+function elementAttributes(types: FileTypes, type: Type, tag: string): ElementAttributes {
+  const files = declarationFiles(type);
+  if (files.includes(realPath(types.file.path))) {
+    return readElement(types, type, tag);
+  }
+  const state = diskState();
+  const known = elements.get(state) ?? new Map<string, ElementAttributes>();
+  elements.set(state, known);
+  const key = [tag, ...files].join("\n");
+  const read = known.get(key) ?? readElement(types, type, tag);
+  known.set(key, read);
+  return read;
 }
 
 /** What the class chain says about an attribute, or `null` when it does not have it. */
 function matchClasses(classes: ClassAttributes[], name: string): AttributeMatch | null {
   // A property redeclared by a derived class replaces the one it inherits.
   const declared = new Set<string>();
-  for (const { properties, names, unsettled } of classes) {
+  for (const { properties, unsettled } of classes) {
     const property = properties.findLast(
       (item) => item.attribute === name && !declared.has(item.name),
     );
@@ -134,14 +139,13 @@ function matchClasses(classes: ClassAttributes[], name: string): AttributeMatch 
         return { kind: "UNKNOWN", reason };
       }
     }
-    if (names.has(name)) {
-      return { kind: "DOCUMENTED", propertyName: null };
-    }
     for (const item of [...properties.map((entry) => entry.name), ...unsettled.keys()]) {
       declared.add(item);
     }
   }
-  return null;
+  return classes.some(({ names }) => names.has(name))
+    ? { kind: "DOCUMENTED", propertyName: null }
+    : null;
 }
 
 /**
@@ -160,18 +164,19 @@ export function attributeOf(
   if (!isCustomElement(element)) {
     return { kind: "NATIVE" };
   }
-  const type = elementType(types, element);
-  if (type === null || type === undefined || (type.flags & types.native.TypeFlags.Any) !== 0) {
+  const type = knownType(types, element);
+  if (type === null) {
     return { kind: "UNKNOWN", reason: "the type of its element is not known" };
   }
-  const { classes, gap, manifest, documented } = elementAttributes(types, type, element.tag);
+  const { classes, gap, manifest } = elementAttributes(types, type, element.tag);
   const lower = name.toLowerCase();
   const match = matchClasses(classes, lower);
   if (match !== null && match.kind !== "UNKNOWN") {
     return match;
   }
   const propertyName = manifest?.attributes.get(lower);
-  if (propertyName !== undefined || documented.has(lower)) {
+  // JSDoc comes last, since TypeScript has to be asked for it.
+  if (propertyName !== undefined || documentedNames(types, type, ATTRIBUTE_TAGS).has(lower)) {
     return { kind: "DOCUMENTED", propertyName: propertyName ?? null };
   }
   const reason = match?.kind === "UNKNOWN" ? match.reason : gap;

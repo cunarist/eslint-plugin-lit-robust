@@ -120,7 +120,16 @@ const DENO_RULES: string[] = [...DENO_GROUPS.values()].flat();
 const ADDED_GROUPS = new Map<string, string[]>([
   ["dom-ref", ["no-render-root-escape"]],
   ["strict", ["no-bind-in-template", "no-wrapper-arrow-in-template"]],
-  ["typed", ["no-uncheckable-binding", "no-unknown-tag"]],
+  [
+    "typed",
+    [
+      "no-uncheckable-binding",
+      "no-unknown-attribute",
+      "no-unknown-event",
+      "no-unknown-property",
+      "no-unknown-tag",
+    ],
+  ],
 ]);
 
 /** Every rule of the plugin, by config: the Deno ones plus the added ones. */
@@ -153,7 +162,7 @@ function configRuleIds(name: string): string[] {
 describe("plugin.rules", () => {
   it("holds exactly the 82 rules of the Deno package, plus the added ones", () => {
     expect(DENO_RULES).toHaveLength(82);
-    expect(RULES).toHaveLength(87);
+    expect(RULES).toHaveLength(90);
     expect(Object.keys(plugin.rules ?? {}).toSorted()).toEqual(RULES.toSorted());
   });
 });
@@ -172,7 +181,7 @@ describe("plugin.configs", () => {
 
 describe("plugin.configs.all", () => {
   it("turns on every rule in the plugin", () => {
-    expect(Object.keys(plugin.configs.all.rules ?? {})).toHaveLength(87);
+    expect(Object.keys(plugin.configs.all.rules ?? {})).toHaveLength(90);
     const ruleIds = Object.keys(plugin.rules ?? {}).map((id) => `${NAMESPACE}/${id}`);
     expect(Object.keys(plugin.configs.all.rules ?? {}).toSorted()).toEqual(ruleIds.toSorted());
   });
