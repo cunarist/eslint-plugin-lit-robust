@@ -173,7 +173,7 @@ function checkCss(context: LitRuleContext, source: TemplateSource, region: CssRe
   const allows = allowOption(context.options);
   for (const problem of cssProblems(cooked.text, CSS_PLACEHOLDER_MARK, region.usage)) {
     const { unknown } = problem.data;
-    if (unknown !== undefined && allows(unknown)) {
+    if (unknown !== undefined && allows(unknown.toLowerCase())) {
       continue;
     }
     context.report({

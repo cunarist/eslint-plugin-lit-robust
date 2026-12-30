@@ -47,6 +47,10 @@ It is accurate or silent.
 - A selector or prelude holding a `${…}` is not checked. A declaration holding
   one is only checked for its name and for having a value, when the name is
   written out.
+- A binding that starts a prelude, as in `${start} { … }`, may hold an at-rule,
+  so the names directly in that block are not checked.
+- A missing `;` is reported only before a known property, since old values such
+  as `progid:…` hold a `:` of their own.
 - Custom properties and vendor-prefixed names always pass. So do descriptors,
   the declarations that sit directly in an at-rule, such as `src` in
   `@font-face`.
@@ -56,8 +60,9 @@ It is accurate or silent.
 - **What a value means is not checked**, so `color: banana` passes. css-tree's
   data trails browsers and rejects valid CSS, such as `oklch(from red l c h)`.
 
-The names come from the data behind VS Code's CSS support, which follows
-browsers. The `allow` option takes a name it does not have yet.
+The names come from the data behind VS Code's CSS support, which trails the
+newest browsers. It lacks `@function`, `row-rule` and `corner-top`, for example.
+The `allow` option takes the names it does not have yet.
 
 Examples of **incorrect** code for this rule:
 
@@ -105,7 +110,7 @@ const s2 = css`
 ## Options
 
 - `allow`: names and `*` patterns of properties, and of at-rules with their `@`,
-  that the rule takes as known. Use it for CSS newer than the plugin's data, such
+  in lower case, that the rule takes as known. Use it for CSS newer than the plugin's data, such
   as `@function`, or for at-rules that a build step handles.
 
 ```ts

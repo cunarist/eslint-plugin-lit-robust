@@ -198,12 +198,6 @@ export const projectOverrides: OxlintOverride[] = [
   { files: ["vite.config.ts", "scripts/**"], rules: nodeRules },
   // The rule registry imports every rule module by design.
   { files: ["src/rules/index.ts"], rules: { "import/max-dependencies": "off" } },
-  // The rules read the ESM build of `vscode-css-languageservice`, but Node loads
-  // the CommonJS one, which only has a default import. TypeScript checks it.
-  {
-    files: ["src/helpers/css-names.ts"],
-    rules: { "import/default": "off", "import/no-named-as-default-member": "off" },
-  },
 ];
 
 /**

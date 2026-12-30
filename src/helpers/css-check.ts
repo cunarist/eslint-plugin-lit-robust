@@ -6,7 +6,7 @@
  * not judged, since css-tree's data trails the CSS browsers run.
  */
 
-import { parse, type ParseOptions, tokenTypes, walk } from "css-tree";
+import { ident, parse, type ParseOptions, tokenTypes, walk } from "css-tree";
 
 import { propertyProblems } from "./css-declarations.ts";
 import { isKnownAtRule } from "./css-names.ts";
@@ -34,15 +34,13 @@ interface Place {
   isTop: boolean;
   /**
    * Whether a declaration here sets a property. Directly in an at-rule it may
-   * be a descriptor, such as `src` in `@font-face`.
+   * be a descriptor, such as `src` in `@font-face`, and a binding that starts a
+   * prelude may hold the at-rule.
    */
   isStyle: boolean;
   /** The at-rule whose block holds the statement, or `null`. */
   parent: string | null;
 }
-
-/** At-rules that hold at-rules of their own, such as `@top-left` in `@page`. */
-const OWN_AT_RULES = new Set<string>(["font-feature-values", "page"]);
 
 /**
  * The at-rules whose preludes css-tree parses reliably, as long as they call
@@ -114,17 +112,29 @@ function addAll(check: Check, { start }: CssStatement, problems: CssProblem[]): 
   }
 }
 
-/** The name after `@`, lower case, and the prelude after the name. */
+/** An at-rule's text in parts. */
 interface AtRule {
+  /** The word with its `@`, escapes resolved. */
+  written: string;
+  /** The name after the `@`, lower case. */
   name: string;
+  /** The end of the word. */
+  end: number;
   prelude: string;
 }
 
-/** Splits an at-rule's text into its name and prelude. */
+/** Splits an at-rule's text. */
 function atRule(source: string): AtRule {
   const keyword = cssTokens(source)[0];
   const end = keyword?.end ?? source.length;
-  return { name: source.slice(1, end).toLowerCase(), prelude: source.slice(end).trim() };
+  const written = `@${ident.decode(source.slice(1, end))}`;
+  const name = written.slice(1).toLowerCase();
+  return { written, name, end, prelude: source.slice(end).trim() };
+}
+
+/** Whether a binding holds the first word of a prelude. */
+function startsWithBinding(source: string, opaque: string): boolean {
+  return source.slice(0, cssTokens(source)[0]?.end).includes(opaque);
 }
 
 /** Whether a prelude is simple enough for css-tree to judge. */
@@ -147,12 +157,10 @@ function isSimplePrelude(prelude: string): boolean {
 }
 
 /** Checks an at-rule's name and prelude. */
-function checkAtRule(check: Check, statement: CssStatement, source: string, place: Place): void {
-  const { name, prelude } = atRule(source);
-  const isOwn = place.parent !== null && OWN_AT_RULES.has(place.parent);
-  if (!name.includes(check.opaque) && !isOwn && !isKnownAtRule(name)) {
-    const end = name.length + 1;
-    const data = { unknown: source.slice(0, end) };
+function checkAtRule(check: Check, statement: CssStatement, source: string): void {
+  const { written, name, end, prelude } = atRule(source);
+  if (!written.includes(check.opaque) && !isKnownAtRule(name)) {
+    const data = { unknown: written };
     addAll(check, statement, [{ messageId: "cssUnknownAtRule", data, start: 0, end }]);
     return;
   }
@@ -165,10 +173,25 @@ function checkAtRule(check: Check, statement: CssStatement, source: string, plac
   }
 }
 
+/** Whether a list in brackets ends with a comma, which `:is(a, b,)` allows. */
+function hasTrailingComma(source: string): boolean {
+  const tokens = cssTokens(source).filter(
+    ({ type }) => type !== tokenTypes.WhiteSpace && type !== tokenTypes.Comment,
+  );
+  return tokens.some(
+    ({ type }, index) =>
+      type === tokenTypes.Comma && tokens[index + 1]?.type === tokenTypes.RightParenthesis,
+  );
+}
+
 /** Checks the selector of a style rule. */
 function checkSelector(check: Check, statement: CssStatement, place: Place): void {
   const source = check.text.slice(statement.start, statement.end);
-  if (place.parent?.endsWith("keyframes") === true || source.includes(check.opaque)) {
+  if (
+    place.parent?.endsWith("keyframes") === true ||
+    source.includes(check.opaque) ||
+    hasTrailingComma(source)
+  ) {
     return;
   }
   // A bare block may be a fragment that a selector is put before.
@@ -210,7 +233,7 @@ function checkStatement(check: Check, statement: CssStatement, place: Place): vo
   const source = check.text.slice(statement.start, statement.end);
   const isAtRule = statement.first === tokenTypes.AtKeyword;
   if (isAtRule) {
-    checkAtRule(check, statement, source, place);
+    checkAtRule(check, statement, source);
   } else if (statement.body !== null) {
     checkSelector(check, statement, place);
   } else if (place.isTop && check.usage === "SHEET") {
@@ -220,10 +243,13 @@ function checkStatement(check: Check, statement: CssStatement, place: Place): vo
   } else {
     checkDeclaration(check, statement, source, place);
   }
+  if (statement.body === null) {
+    return;
+  }
   const inside: Place = isAtRule
     ? { isTop: false, isStyle: !place.isTop && place.isStyle, parent: atRule(source).name }
-    : { isTop: false, isStyle: true, parent: null };
-  for (const child of statement.body ?? []) {
+    : { isTop: false, isStyle: !startsWithBinding(source, check.opaque), parent: null };
+  for (const child of statement.body) {
     checkStatement(check, child, inside);
   }
 }
