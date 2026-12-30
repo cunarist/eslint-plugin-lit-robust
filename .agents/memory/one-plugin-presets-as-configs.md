@@ -22,7 +22,8 @@ groups (52, 13, 3, 7, 7 rules) and checks that each config holds exactly its
 group's ported rules and that `all` is their union. There is no
 `recommended` and no `meta.docs.recommended`.
 
-The package has only a default export, the plugin. The Deno package also
+The package has only a default export, the plugin, at its main entry and at
+`/typed` ([[typed-rules]]). The Deno package also
 exported every rule and each group's record (`coreRules`, ...) and its
 `#helpers` for composing custom plugins; none of that is public any more.
 ESLint users list `plugin.configs.<name>`; Oxlint, whose plugins turn no rule on

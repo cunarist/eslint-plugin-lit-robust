@@ -13,6 +13,7 @@ export type { CssProblem } from "./css-tokens.ts";
 export * from "./docs.ts";
 export * from "./lit.ts";
 export * from "./markup.ts";
+export { isUnchanged, modified } from "./project.ts";
 export * from "./properties.ts";
 export type * from "./rule.ts";
 export * from "./specifiers.ts";

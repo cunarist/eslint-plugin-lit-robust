@@ -15,8 +15,11 @@ import type { Expression, TSType } from "oxc-parser";
 import { type Binding, declarationName, resolveExport, resolveLocal } from "./bindings.ts";
 import type { ModuleFile } from "./modules.ts";
 
+/** The Lit tags that hold markup. */
+export type MarkupKind = "html" | "svg" | "mathml";
+
 /** A tagged-template kind provided by Lit. */
-export type LitTemplateKind = "html" | "svg" | "mathml" | "css";
+export type LitTemplateKind = MarkupKind | "css";
 
 /** The classes every Lit component ultimately extends. */
 const LIT_BASE_NAMES = new Set<string>(["LitElement", "ReactiveElement"]);

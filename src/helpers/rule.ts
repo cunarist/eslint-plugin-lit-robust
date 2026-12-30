@@ -64,6 +64,7 @@ export type GetLocFromIndex = (index: number) => Position;
  * lookups and offset conversion ESLint and Oxlint each implement on it.
  */
 export interface LitSourceCode extends TextSourceCode {
+  ast: TSESTree.Program;
   scopeManager: ScopeManager | null;
   getDeclaredVariables: GetDeclaredVariables;
   getScope: GetScope;

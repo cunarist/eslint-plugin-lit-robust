@@ -8,11 +8,12 @@ and follow it before reasoning or responding.
 ## Project
 
 - **eslint-plugin-lit-robust**: lint rules for Lit web components. One
-  ESLint plugin that also runs under Oxlint. Namespace `lit-robust`, 85
-  rules in five presets (`core`, `strict`, `dom-ref`, `reactive-controller`,
-  `naming`).
-- The package's only export is the default one, the plugin. Configs live at
-  `plugin.configs`: the five presets and `all` (every rule, built from the
+  ESLint plugin that also runs under Oxlint. Namespace `lit-robust`, 87
+  rules in six presets (`core`, `strict`, `dom-ref`, `reactive-controller`,
+  `naming`, `typed`).
+- The package has 2 entries, each with only a default export, the same plugin:
+  the main one, and `/typed`, which also starts TypeScript on import and which
+  Oxlint needs for typed rules. Configs live at `plugin.configs`: the six presets and `all` (every rule, built from the
   rule registry). No `recommended`, no named exports.
 - Runs on Node.js 22.18+; Bun is not a supported target. Built with Vite+ (`vp`):
   Oxlint, Oxfmt, type checking, Vitest, tsdown.
@@ -66,10 +67,14 @@ and follow it before reasoning or responding.
   bumps them with `package.json`, and `tests/package-meta.test.ts` checks both.
 - Rules use ESLint's standard `create` API, typed `LitRule`, with every
   visitor's node parameter annotated. Runtime dependencies are only
-  `@eslint/core` (types), `parse5`, `css-tree`, `oxc-parser`, and
+  `@eslint/core` (types), `parse5`, `css-tree`, `@typescript/native`, `oxc-parser`, and
   `oxc-resolver`, in
   `dependencies` and never bundled.
-- No rule uses type information. Lit detection (`isLitComponent`,
+- Only the rules of the `typed` config use type information, through `#types`,
+  which runs the plugin's own TypeScript 7 (`@typescript/native`). Nothing else
+  may import that package as a value, since a run with no typed rule must not
+  load it. What a typed rule cannot check it hands to `no-uncheckable-binding`.
+  See `typed-rules`. Lit detection (`isLitComponent`,
   `isTaggedWith`, `tagRegistrations`, `runtimeImports` in `#helpers`) follows
   imports into other files and packages; it is accurate or silent. See
   `cross-file-detection` and `registration-index`.

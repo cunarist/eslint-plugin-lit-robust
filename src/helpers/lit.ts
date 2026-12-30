@@ -17,6 +17,7 @@ import {
   extendsLitBase,
   isCustomElementDecorator,
   type LitTemplateKind,
+  type MarkupKind,
   type Seen,
   templateKindOf,
 } from "./identity.ts";
@@ -26,7 +27,7 @@ import type { LitRuleContext, ScopeDefinition, ScopeVariable } from "./rule.ts";
 import { runtimeImportedFiles } from "./runtime-imports.ts";
 import { importedName } from "./specifiers.ts";
 
-export type { LitTemplateKind } from "./identity.ts";
+export type { LitTemplateKind, MarkupKind } from "./identity.ts";
 
 /** Lifecycle members Lit defines on `ReactiveElement`/`LitElement`. */
 export const LIT_LIFECYCLE_MEMBERS: string[] = [
@@ -206,6 +207,15 @@ export function isTaggedWith(
   context: LitRuleContext,
 ): boolean {
   return templateKindOf(importedReference(context, node.tag)) === tag;
+}
+
+/** The Lit markup tag of a tagged template, or `null` for any other tag. */
+export function markupKind(
+  node: TSESTree.TaggedTemplateExpression,
+  context: LitRuleContext,
+): MarkupKind | null {
+  const kind = templateKindOf(importedReference(context, node.tag));
+  return kind === "css" ? null : kind;
 }
 
 /** Whether a tagged template is an `html` template. */

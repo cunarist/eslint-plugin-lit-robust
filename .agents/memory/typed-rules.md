@@ -1,0 +1,38 @@
+---
+description: How typed rules reach TypeScript 7 (own dependency, /typed entry, one virtual text per file), what was measured, and the traps found
+---
+
+Lead decisions of 2026-12-30, while the user was away. The code is `src/types/`.
+
+**Dependency.** `@typescript/native` is an npm alias of `typescript@~7.1.2`, the
+name Microsoft uses for running 7 beside 6. Under its own name it would become
+the `typescript` that `typescript-eslint` finds, which refuses 7. `~`, because
+the API may change in any minor version. This repo's `typescript` 6
+devDependency is only for `@typescript-eslint/parser`.
+
+**Start.** Oxlint reserves 6 GiB of address space per thread in one mapping
+after it loads plugins and before the first `create`. Linux refuses to fork a
+process with a mapping larger than RAM plus swap (`spawn ENOMEM`), which 16
+threads on 76 GiB hit, and by the same arithmetic 4 threads on 16 GiB. Choices:
+
+| Choice                      | Result                                                                      |
+| --------------------------- | --------------------------------------------------------------------------- |
+| Start on every plugin load  | Works, but costs about 60 ms and a process with no typed rule on            |
+| Start at the first question | Fails under Oxlint as above. Kept as the fallback, since ESLint never fails |
+| Second entry, `/typed`      | Works, and costs nothing for everyone else. Chosen                          |
+| WebAssembly build           | 53 MB more, no file system of its own, 9.7 s against 0.7 s for caponents    |
+
+`all` holds the typed rules, so it stays every rule. This repo lints itself with
+`all` through the main entry: it has no templates, and a file without one never
+starts TypeScript.
+
+**One virtual text per file.** A question is an expression in an extra `${}` at
+the end of its template, so scope, `this` and narrowing are the author's. The
+text ends in a deliberate error. A file where TypeScript does not report it has
+`@ts-nocheck`, and is a gap.
+
+**Traps.** `snapshot.update` applies a `fileSystem` layer to a loaded project
+only with `ensurePrograms`. Snapshots do not watch the disk, so `projects.ts`
+compares modification times per file. A request is a round trip of about 0.5 ms,
+and a new snapshot costs a new checker, 15 to 60 ms, so a saved file without
+questions uses the shared one.

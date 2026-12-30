@@ -5,6 +5,7 @@
 
 import { defaultTreeAdapter, html, parseFragment, type ParserError } from "parse5";
 
+import type { MarkupKind } from "./identity.ts";
 import {
   bindingPlaceholder,
   isElement,
@@ -43,9 +44,6 @@ export function visitElements(node: ParsedNode, visit: VisitTemplate): void {
     }
   }
 }
-
-/** The Lit tags that hold markup. */
-export type MarkupKind = "html" | "svg" | "mathml";
 
 /** Parses markup as the content of `<svg>` or `<math>`, or else as HTML. */
 export function parseMarkup(text: string, kind: MarkupKind, errors: ParserError[]): ParsedFragment {

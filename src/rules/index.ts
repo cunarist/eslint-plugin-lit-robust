@@ -61,6 +61,8 @@ import { noStringContextKeyRule } from "./no-string-context-key.ts";
 import { noThisAssignInRenderRule } from "./no-this-assign-in-render.ts";
 import { noThisInStaticStylesRule } from "./no-this-in-static-styles.ts";
 import { noTimersRule } from "./no-timers.ts";
+import { noUncheckableBindingRule } from "./no-uncheckable-binding.ts";
+import { noUnknownTagRule } from "./no-unknown-tag.ts";
 import { noUnsafeCssRule } from "./no-unsafe-css.ts";
 import { noUnsafeHtmlRule } from "./no-unsafe-html.ts";
 import { noUpdateCompleteRule } from "./no-update-complete.ts";
@@ -154,6 +156,8 @@ export const rules = new Map<string, LitRule>([
   ["no-this-assign-in-render", noThisAssignInRenderRule],
   ["no-this-in-static-styles", noThisInStaticStylesRule],
   ["no-timers", noTimersRule],
+  ["no-uncheckable-binding", noUncheckableBindingRule],
+  ["no-unknown-tag", noUnknownTagRule],
   ["no-unsafe-css", noUnsafeCssRule],
   ["no-unsafe-html", noUnsafeHtmlRule],
   ["no-update-complete", noUpdateCompleteRule],
