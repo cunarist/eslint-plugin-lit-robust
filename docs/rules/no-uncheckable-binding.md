@@ -31,6 +31,11 @@ It reports a single place when:
 - an attribute gets an `unknown` value, or a `symbol` that may or may not be
   `nothing`. Annotate the value, for example as `string | typeof nothing`;
 - a directive's `render` returns `unknown`;
+- the signatures of an attribute's converter do not say whether its result fits
+  the property, or it has none, such as in the JavaScript of a package. The
+  report names the type it returns. Return a type for each text, or add
+  `useDefault` when only a `null` does not fit;
+- the source of a custom element does not settle what an attribute sets;
 - a property, boolean or event binding is only a part of its value.
 
 Examples of **incorrect** code for this rule:

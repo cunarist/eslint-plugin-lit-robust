@@ -4,9 +4,12 @@
  * about them. A typed rule needs only `checkTemplates`.
  */
 
+export * from "./assignments.ts";
 export * from "./attributes.ts";
 export type { ReactiveProperty } from "./class-attributes.ts";
 export type { Located } from "./class-source.ts";
+export * from "./conversion.ts";
+export type { RenderedBindings } from "./attribute-text.ts";
 export { startTypes, stopTypes } from "./connection.ts";
 export * from "./elements.ts";
 export type { Answer, Question, TypeProblem } from "./questions.ts";
