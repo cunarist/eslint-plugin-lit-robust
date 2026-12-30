@@ -37,11 +37,10 @@ function attributeData(tag: string, name: string): AttributeData | null {
     return null;
   }
   const own = element.attributes[name];
-  // `true` stands for the whole group.
-  const used = new Map<string, boolean | readonly string[]>(Object.entries(element.globalAttrs));
-  for (const [group, names] of used) {
+  for (const [group, names] of Object.entries(element.globalAttrs)) {
     const shared = GROUPS.get(group)?.[name];
-    const isUsed = typeof names === "boolean" ? names : names.includes(name);
+    // `true` stands for the whole group.
+    const isUsed = typeof names === "boolean" ? names : new Set<string>(names).has(name);
     if (shared !== undefined && isUsed) {
       return { ...shared, ...own };
     }

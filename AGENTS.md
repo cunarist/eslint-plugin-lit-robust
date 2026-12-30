@@ -68,9 +68,9 @@ and follow it before reasoning or responding.
 - Rules use ESLint's standard `create` API, typed `LitRule`, with every
   visitor's node parameter annotated. Runtime dependencies are only
   `@eslint/core` (types), `parse5`, `css-tree`, `vscode-css-languageservice`
-  (its CSS names only), `@typescript/native`, `oxc-parser`,
-  `oxc-resolver`, `@markuplint/html-spec`, `html-element-attributes`, and `svg-element-attributes`, in
-  `dependencies` and never bundled.
+  (its CSS names only), `@typescript/native`, `oxc-parser`, `oxc-resolver`,
+  `@markuplint/html-spec`, `html-element-attributes`, and
+  `svg-element-attributes`, in `dependencies` and never bundled.
 - Only the rules of the `typed` config use type information, through `#types`,
   which runs the plugin's own TypeScript 7 (`@typescript/native`). Nothing else
   may import that package as a value, since a run with no typed rule must not

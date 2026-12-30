@@ -39,11 +39,6 @@ function view(markup: string): string {
   return `${NAMES}html\`${markup}\`;`;
 }
 
-/** A file with one template. */
-function view(markup: string): string {
-  return `${NAMES}html\`${markup}\`;`;
-}
-
 /** A case that passes. */
 function passes(markup: string): ValidCase {
   return { code: view(markup), filename };
@@ -90,14 +85,19 @@ testRule("native values", rule, {
   invalid: [
     refuses('<ol type="b"></ol>', 'type="b"', ["type", "b", '"1", "a", "A", "i", "I"']),
     refuses('<img loading="lzay">', 'loading="lzay"', ["loading", "lzay", LAZY]),
-    refuses("<img LOADING=${some}>", "some}", ["loading", "email", LAZY]),
-    refuses("<form autocomplete=${flag}></form>", "flag}", ["autocomplete", "false", ON_OFF]),
+    refuses("<img LOADING=${some!}>", "some!", ["loading", "email", LAZY]),
+    refuses("<form autocomplete=${flag!}></form>", "flag!", ["autocomplete", "false", ON_OFF]),
     refuses("<img loading=la${fits}>", "loading=la${fits}", ["loading", "laemail", LAZY]),
     // Another report on the same attribute is enough.
     {
       code: view("<p hidden=${flag}></p>"),
       filename,
-      errors: [{ messageId: "booleanAttribute" }],
+      errors: [
+        {
+          messageId: "booleanAttribute",
+          suggestions: [{ messageId: "useBoolean", output: view("<p ?hidden=${flag}></p>") }],
+        },
+      ],
     },
   ],
 });
