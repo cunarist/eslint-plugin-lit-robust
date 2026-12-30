@@ -37,6 +37,12 @@ compares modification times per file. A request is a round trip of about 0.5 ms,
 and a new snapshot costs a new checker, 15 to 60 ms, so a saved file without
 questions uses the shared one.
 
+**Without a template.** `no-mismatched-property-type` reads classes, so it calls
+`requestTypes` for a file with reactive properties and no markup.
+
+**Slots and property types.** Both follow `lit-analyzer --strict` on what stays
+silent: an element that documents no slots, and `null` in a property type.
+
 **Ask only for errors.** `types.typeAt(types.file.path, expression.range)` gives
 the type of a bound value where it stands, with the same literals as a question.
 A property binding passes when that type fits the property's (`at-hand.ts`). What

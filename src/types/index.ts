@@ -15,6 +15,7 @@ export type { RenderedBindings } from "./attribute-text.ts";
 export { startTypes, stopTypes } from "./connection.ts";
 export * from "./elements.ts";
 export * from "./events.ts";
+export * from "./slots.ts";
 export { nativeAttributes } from "./native-attributes.ts";
 export type { Answer, Question, TypeProblem } from "./questions.ts";
 export type * from "./template-model.ts";
