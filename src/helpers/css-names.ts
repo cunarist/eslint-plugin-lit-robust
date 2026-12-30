@@ -9,9 +9,10 @@ import { getDefaultCSSDataProvider } from "vscode-css-languageservice";
 
 const DATA = getDefaultCSSDataProvider();
 
-/** The two SVG properties at the end are old, but the data lacks them. */
+/** The three properties at the end are old, but the data lacks them. */
 const PROPERTIES = new Set<string>([
   ...DATA.provideProperties().map(({ name }) => name),
+  "color-adjust",
   "color-interpolation",
   "color-rendering",
 ]);

@@ -6,12 +6,13 @@
  * not judged, since css-tree's data trails the CSS browsers run.
  */
 
-import { ident, parse, type ParseOptions, tokenTypes, walk } from "css-tree";
+import { ident, tokenTypes } from "css-tree";
 
 import { propertyProblems } from "./css-declarations.ts";
 import { isKnownAtRule } from "./css-names.ts";
 import { splitStatements, type CssStatement } from "./css-statements.ts";
-import { type CssProblem, cssTokens, opensBracket, checkTokens } from "./css-tokens.ts";
+import { selectorError, syntaxError } from "./css-syntax.ts";
+import { checkTokens, type CssProblem, cssTokens, opensBracket } from "./css-tokens.ts";
 
 /**
  * How CSS is used. A `SHEET` is the content of `<style>`. A `FRAGMENT` is a
@@ -47,49 +48,6 @@ interface Place {
  * no function and nest no parentheses.
  */
 const CHECKED_PRELUDES = new Set<string>(["layer", "media", "supports"]);
-
-/** The message css-tree gives for text in a context, or `null` when it parses. */
-function syntaxError(text: string, options: ParseOptions): string | null {
-  const errors: string[] = [];
-  try {
-    parse(text, {
-      ...options,
-      onParseError: (error) => {
-        errors.push(error.message);
-      },
-    });
-  } catch (error) {
-    if (!(error instanceof SyntaxError)) {
-      throw error;
-    }
-    errors.push(error.message);
-  }
-  return errors[0] ?? null;
-}
-
-/** A selector with no left or right side around a comma or a combinator. */
-function danglingSelector(text: string): string | null {
-  const tokens = cssTokens(text).filter(
-    (token) => token.type !== tokenTypes.WhiteSpace && token.type !== tokenTypes.Comment,
-  );
-  if (tokens.at(-1)?.type === tokenTypes.Comma) {
-    return "Selector is expected";
-  }
-  let dangling: string | null = null;
-  walk(parse(text, { context: "selectorList" }), (node) => {
-    if (node.type !== "Selector") {
-      return;
-    }
-    const kinds = node.children.toArray().map((child) => child.type);
-    const doubled = kinds.some(
-      (kind, index) => kind === "Combinator" && kinds[index + 1] === "Combinator",
-    );
-    if (doubled || kinds.at(-1) === "Combinator") {
-      dangling = "Selector is expected";
-    }
-  });
-  return dangling;
-}
 
 /** Adds a problem over a statement's prelude. */
 function add(
@@ -173,25 +131,10 @@ function checkAtRule(check: Check, statement: CssStatement, source: string): voi
   }
 }
 
-/** Whether a list in brackets ends with a comma, which `:is(a, b,)` allows. */
-function hasTrailingComma(source: string): boolean {
-  const tokens = cssTokens(source).filter(
-    ({ type }) => type !== tokenTypes.WhiteSpace && type !== tokenTypes.Comment,
-  );
-  return tokens.some(
-    ({ type }, index) =>
-      type === tokenTypes.Comma && tokens[index + 1]?.type === tokenTypes.RightParenthesis,
-  );
-}
-
 /** Checks the selector of a style rule. */
 function checkSelector(check: Check, statement: CssStatement, place: Place): void {
   const source = check.text.slice(statement.start, statement.end);
-  if (
-    place.parent?.endsWith("keyframes") === true ||
-    source.includes(check.opaque) ||
-    hasTrailingComma(source)
-  ) {
+  if (place.parent?.endsWith("keyframes") === true || source.includes(check.opaque)) {
     return;
   }
   // A bare block may be a fragment that a selector is put before.
@@ -201,7 +144,7 @@ function checkSelector(check: Check, statement: CssStatement, place: Place): voi
     }
     return;
   }
-  const detail = syntaxError(source, { context: "selectorList" }) ?? danglingSelector(source);
+  const detail = selectorError(source);
   if (detail !== null) {
     add(check, statement, "cssSelector", { detail });
   }
@@ -246,9 +189,12 @@ function checkStatement(check: Check, statement: CssStatement, place: Place): vo
   if (statement.body === null) {
     return;
   }
-  const inside: Place = isAtRule
-    ? { isTop: false, isStyle: !place.isTop && place.isStyle, parent: atRule(source).name }
-    : { isTop: false, isStyle: !startsWithBinding(source, check.opaque), parent: null };
+  const inside: Place = {
+    isTop: false,
+    isStyle:
+      (!place.isTop && place.isStyle) || (!isAtRule && !startsWithBinding(source, check.opaque)),
+    parent: isAtRule ? atRule(source).name : null,
+  };
   for (const child of statement.body) {
     checkStatement(check, child, inside);
   }
