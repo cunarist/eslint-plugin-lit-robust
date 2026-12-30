@@ -41,7 +41,7 @@ const CORE: string[] = [
   "no-inline-event-attribute",
   "no-inner-html-assignment",
   "no-invalid-escape-sequences",
-  "no-invalid-html",
+  "no-invalid-tagged-template",
   "no-jsx-attribute-names",
   "no-legacy-imports",
   "no-legacy-template-syntax",

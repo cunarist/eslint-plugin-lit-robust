@@ -4,7 +4,7 @@ description: Lit detection follows imports to declarations with oxc-resolver and
 
 The Deno plugin built a TypeScript program at load
 (`@cunarist/typescript-deno-lint`) and asked the checker three things: is this
-tag Lit's `html`/`svg`/`css`, does this class's heritage reach `LitElement` or
+tag one of Lit's `html`/`svg`/`css`, does this class's heritage reach `LitElement` or
 `ReactiveElement`, and which module registers tag X. No rule needed real type
 inference, so the port drops the checker, the `typescript` dependency, and
 `typescript-deno-lint`. Oxlint JS plugins have no type information anyway.
@@ -24,8 +24,8 @@ How the same answers are reached now (`src/helpers/`):
   `mtime` or size changes, so an editor session sees edits. Nothing is written.
 - `identity.ts`: a declaration is Lit's by name plus declaring file, as the
   checker decided it: `LitElement`/`ReactiveElement` classes under
-  `lit-element/` or `@lit/reactive-element/`, `html` in lit-html's
-  `lit-html.d.ts` or `static.d.ts`, `svg` in `lit-html.d.ts` only, `css` in
+  `lit-element/` or `@lit/reactive-element/`, `html`, `svg` and
+  `mathml` in lit-html's `lit-html.d.ts` or `static.d.ts`, `css` in
   `css-tag.d.ts`, `customElement` in `custom-element.d.ts`. The path patterns
   allow no folder between package and file, which `node_modules` has and
   Deno's versioned npm cache did not. A declaration file's typed mixin,

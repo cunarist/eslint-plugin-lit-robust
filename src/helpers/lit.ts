@@ -195,7 +195,7 @@ export function isLitComponent(node: ClassNode, context: LitRuleContext): boolea
 }
 
 /**
- * Whether a tagged template uses the given Lit tag (`html`, `svg`, or `css`).
+ * Whether a tagged template uses the given Lit tag (`html`, `svg`, `mathml`, or `css`).
  *
  * The tag is followed to the declaration it denotes and that declaration's
  * file checked, so a local function named `html` is not mistaken for Lit's.

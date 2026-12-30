@@ -53,6 +53,8 @@ export type ToSourceRange = (start: number, end: number) => SourceRange;
 export interface TemplateSource {
   /** The template text with bindings replaced by placeholders. */
   text: string;
+  /** How many `${...}` bindings it holds. */
+  bindings: number;
   /** Maps an offset within `text` back to an absolute offset in the source file. */
   toSourceOffset: ToSourceOffset;
   /** Builds an absolute source range from a parse5 offset pair. */
@@ -184,6 +186,7 @@ export function templateSource(node: TSESTree.TaggedTemplateExpression): Templat
   const map: SegmentMap = { segments, fallback: node.quasi.range[0] };
   return {
     text,
+    bindings: node.quasi.expressions.length,
     toSourceOffset: (offset: number): number => mapOffset(map, offset),
     toSourceRange: (start: number, end: number): SourceRange => mapRange(map, start, end),
   };

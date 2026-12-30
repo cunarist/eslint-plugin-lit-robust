@@ -18,6 +18,9 @@ removed. `tests/configs.test.ts` pins the rule list.
 - **New rules after the port** are separate, later PRs the user asks for
   (explicit-types PR 2 adds `single-capital-type-params` to `naming`). Never
   slip a new rule into a port PR.
+- **User-approved exception (2026-12-30):** `no-invalid-html` became
+  `no-invalid-tagged-template`, with no alias, and also checks `svg`, `mathml`
+  and CSS. See [[css-checked-by-pieces]].
 - **Differences forced by Node** are allowed and documented: `deno.json`
   `imports` → `package.json` `imports`, `mod.ts` → `index.ts` (the import-structure plugin's
   `enforce-mod-file` keeps its name but now requires `index.ts`, and lit's

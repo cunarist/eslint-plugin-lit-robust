@@ -7,8 +7,12 @@
 
 export * from "./ast.ts";
 export * from "./controllers.ts";
+export * from "./css-check.ts";
+export * from "./css-escapes.ts";
+export type { CssProblem } from "./css-tokens.ts";
 export * from "./docs.ts";
 export * from "./lit.ts";
+export * from "./markup.ts";
 export * from "./properties.ts";
 export type * from "./rule.ts";
 export * from "./specifiers.ts";

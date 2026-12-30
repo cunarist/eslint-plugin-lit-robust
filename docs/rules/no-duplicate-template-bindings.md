@@ -22,7 +22,7 @@ to the wrong line.
   all coexist on one element; only a repeat within a namespace is flagged.
 - The diagnostic points at the second occurrence, and a suggestion removes it.
 - Duplicates on different elements are fine.
-- [`no-invalid-html`](no-invalid-html.md) deliberately skips this parse error so
+- [`no-invalid-tagged-template`](no-invalid-tagged-template.md) deliberately skips this parse error so
   the two rules do not double-report.
 
 Examples of **incorrect** code for this rule:
