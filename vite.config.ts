@@ -32,8 +32,8 @@ export default defineConfig({
     },
   },
   pack: {
-    // Built as dist/index.js, the file package.json "exports" names.
-    entry: { index: "src/plugin/index.ts" },
+    // Built as dist/index.js and dist/typed.js, the files package.json "exports" names.
+    entry: { index: "src/plugin/index.ts", typed: "src/plugin/typed.ts" },
     dts: true,
     fixedExtension: false,
   },

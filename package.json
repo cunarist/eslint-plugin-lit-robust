@@ -27,17 +27,20 @@
   "imports": {
     "#plugin": "./src/plugin/index.ts",
     "#rules": "./src/rules/index.ts",
+    "#types": "./src/types/index.ts",
     "#helpers": "./src/helpers/index.ts",
     "#testing": "./src/testing/index.ts"
   },
   "exports": {
-    ".": "./dist/index.js"
+    ".": "./dist/index.js",
+    "./typed": "./dist/typed.js"
   },
   "scripts": {
     "docs": "eslint-doc-generator"
   },
   "dependencies": {
     "@eslint/core": "^0.17.0",
+    "@typescript/native": "npm:typescript@~7.1.2",
     "css-tree": "^3.2.1",
     "oxc-parser": "^0.154.0",
     "oxc-resolver": "^11.24.2",
@@ -53,6 +56,7 @@
     "eslint-doc-generator": "^3.7.1",
     "eslint-plugin-explicit-types": "^0.11.0",
     "lit": "^3.3.3",
+    "typescript": "^6.0.3",
     "vite-plus": "^1.1.0"
   },
   "peerDependencies": {
@@ -87,6 +91,10 @@
       [
         "naming",
         "🔤"
+      ],
+      [
+        "typed",
+        "🧬"
       ]
     ],
     "ignoreConfig": [

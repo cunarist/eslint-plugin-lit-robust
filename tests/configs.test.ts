@@ -120,11 +120,15 @@ const DENO_RULES: string[] = [...DENO_GROUPS.values()].flat();
 const ADDED_GROUPS = new Map<string, string[]>([
   ["dom-ref", ["no-render-root-escape"]],
   ["strict", ["no-bind-in-template", "no-wrapper-arrow-in-template"]],
+  ["typed", ["no-uncheckable-binding", "no-unknown-tag"]],
 ]);
 
 /** Every rule of the plugin, by config: the Deno ones plus the added ones. */
 const GROUPS = new Map<string, string[]>(
-  [...DENO_GROUPS].map(([group, ids]) => [group, [...ids, ...(ADDED_GROUPS.get(group) ?? [])]]),
+  [...new Set([...DENO_GROUPS.keys(), ...ADDED_GROUPS.keys()])].map((group) => [
+    group,
+    [...(DENO_GROUPS.get(group) ?? []), ...(ADDED_GROUPS.get(group) ?? [])],
+  ]),
 );
 
 /** Every rule of the plugin. */
@@ -137,6 +141,7 @@ const PRESETS = new Map<string, ConfigObject>([
   ["dom-ref", plugin.configs["dom-ref"]],
   ["reactive-controller", plugin.configs["reactive-controller"]],
   ["naming", plugin.configs.naming],
+  ["typed", plugin.configs.typed],
 ]);
 
 /** The rule ids a preset config turns on, without the namespace. */
@@ -148,19 +153,17 @@ function configRuleIds(name: string): string[] {
 describe("plugin.rules", () => {
   it("holds exactly the 82 rules of the Deno package, plus the added ones", () => {
     expect(DENO_RULES).toHaveLength(82);
-    expect(RULES).toHaveLength(85);
+    expect(RULES).toHaveLength(87);
     expect(Object.keys(plugin.rules ?? {}).toSorted()).toEqual(RULES.toSorted());
   });
 });
 
 describe("plugin.configs", () => {
-  it("has one config per Deno plugin, plus all", () => {
-    expect(Object.keys(plugin.configs).toSorted()).toEqual(
-      [...DENO_GROUPS.keys(), "all"].toSorted(),
-    );
+  it("has one config per Deno plugin, plus typed and all", () => {
+    expect(Object.keys(plugin.configs).toSorted()).toEqual([...GROUPS.keys(), "all"].toSorted());
   });
 
-  it("turns on exactly the rules of each Deno plugin", () => {
+  it("turns on exactly the rules of each group", () => {
     for (const [group, ids] of GROUPS) {
       expect(configRuleIds(group).toSorted()).toEqual(ids.toSorted());
     }
@@ -169,18 +172,19 @@ describe("plugin.configs", () => {
 
 describe("plugin.configs.all", () => {
   it("turns on every rule in the plugin", () => {
-    expect(Object.keys(plugin.configs.all.rules ?? {})).toHaveLength(85);
+    expect(Object.keys(plugin.configs.all.rules ?? {})).toHaveLength(87);
     const ruleIds = Object.keys(plugin.rules ?? {}).map((id) => `${NAMESPACE}/${id}`);
     expect(Object.keys(plugin.configs.all.rules ?? {}).toSorted()).toEqual(ruleIds.toSorted());
   });
 
-  it("equals the union of the five preset configs", () => {
+  it("equals the union of the six preset configs", () => {
     expect(plugin.configs.all.rules).toEqual({
       ...plugin.configs.core.rules,
       ...plugin.configs.strict.rules,
       ...plugin.configs["dom-ref"].rules,
       ...plugin.configs["reactive-controller"].rules,
       ...plugin.configs.naming.rules,
+      ...plugin.configs.typed.rules,
     });
   });
 });

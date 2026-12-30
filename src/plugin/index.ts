@@ -4,7 +4,8 @@
  * One plugin, namespace `lit-robust`, so a rule id reads
  * `lit-robust/no-unsafe-html`. The rules come in five presets, one per
  * plugin of the Deno package this ports - `core`, `strict`, `dom-ref`,
- * `reactive-controller`, and `naming` - plus `all`, which turns on every rule.
+ * `reactive-controller`, and `naming` - plus `typed`, whose rules ask
+ * TypeScript, and `all`, which turns on every rule.
  * The plugin is the only export; its configs are at `plugin.configs`.
  *
  * @module
@@ -135,6 +136,11 @@ const NAMING: string[] = [
   "tag-matches-class-name",
 ];
 
+/**
+ * The `typed` preset - templates checked against TypeScript's types.
+ */
+const TYPED: string[] = ["no-uncheckable-binding", "no-unknown-tag"];
+
 /** The flat configs at `plugin.configs`, one per preset plus `all`. */
 interface LitConfigs {
   core: ConfigObject;
@@ -142,6 +148,7 @@ interface LitConfigs {
   "dom-ref": ConfigObject;
   "reactive-controller": ConfigObject;
   naming: ConfigObject;
+  typed: ConfigObject;
   all: ConfigObject;
 }
 
@@ -182,7 +189,8 @@ function presetConfig(preset: string, ruleIds: string[]): ConfigObject {
  * only export. Configs: `core` catches Lit code that does not do what it looks
  * like it does, `strict` is demanding but correct, `dom-ref` reaches the DOM
  * only through refs, `reactive-controller` keeps lifetimes in controllers,
- * `naming` governs what things are called, and `all` turns on every rule, so a
+ * `naming` governs what things are called, `typed` checks templates against
+ * TypeScript's types, and `all` turns on every rule, so a
  * new rule joins it by itself.
  */
 const plugin: LitPlugin = Object.assign(basePlugin, {
@@ -192,6 +200,7 @@ const plugin: LitPlugin = Object.assign(basePlugin, {
     "dom-ref": presetConfig("dom-ref", DOM_REF),
     "reactive-controller": presetConfig("reactive-controller", REACTIVE_CONTROLLER),
     naming: presetConfig("naming", NAMING),
+    typed: presetConfig("typed", TYPED),
     all: presetConfig("all", [...rules.keys()]),
   },
 });

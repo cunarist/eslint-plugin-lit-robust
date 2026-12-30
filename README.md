@@ -103,6 +103,7 @@ each links to its docs with incorrect and correct examples.
 🔤 Set in the `naming` [configuration](https://github.com/cunarist/eslint-plugin-lit-robust#configs-and-rules).\
 🔄 Set in the `reactive-controller` [configuration](https://github.com/cunarist/eslint-plugin-lit-robust#configs-and-rules).\
 🔒 Set in the `strict` [configuration](https://github.com/cunarist/eslint-plugin-lit-robust#configs-and-rules).\
+🧬 Set in the `typed` [configuration](https://github.com/cunarist/eslint-plugin-lit-robust#configs-and-rules).\
 🔧 Automatically fixable by the [`--fix` CLI option](https://eslint.org/docs/user-guide/command-line-interface#--fix).\
 💡 Manually fixable by [editor suggestions](https://eslint.org/docs/latest/use/core-concepts#rule-suggestions).
 
@@ -163,6 +164,8 @@ each links to its docs with incorrect and correct examples.
 | [no-this-assign-in-render](docs/rules/no-this-assign-in-render.md)                             | Disallow assigning to `this` or its members inside `render()`                                              | 🧩 |    |    |
 | [no-this-in-static-styles](docs/rules/no-this-in-static-styles.md)                             | Disallow `this` inside `static styles`                                                                     | 🧩 |    |    |
 | [no-timers](docs/rules/no-timers.md)                                                           | Disallow `setTimeout`, `setInterval`, `requestAnimationFrame`, and `queueMicrotask` inside a Lit component | 🔄 |    |    |
+| [no-uncheckable-binding](docs/rules/no-uncheckable-binding.md)                                 | Disallow template bindings that cannot be type-checked                                                     | 🧬 |    |    |
+| [no-unknown-tag](docs/rules/no-unknown-tag.md)                                                 | Disallow elements in templates that no tag name map declares                                               | 🧬 |    |    |
 | [no-unsafe-css](docs/rules/no-unsafe-css.md)                                                   | Disallow `unsafeCSS` from Lit                                                                              | 🧩 |    |    |
 | [no-unsafe-html](docs/rules/no-unsafe-html.md)                                                 | Disallow the `unsafeHTML` and `unsafeSVG` directives                                                       | 🧩 |    |    |
 | [no-update-complete](docs/rules/no-update-complete.md)                                         | Disallow accessing `updateComplete`                                                                        | 🔒 |    |    |

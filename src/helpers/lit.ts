@@ -20,6 +20,7 @@ import {
   type Seen,
   templateKindOf,
 } from "./identity.ts";
+import type { MarkupKind } from "./markup.ts";
 import { moduleFromText, realPath } from "./modules.ts";
 import { registrationIndex } from "./registration.ts";
 import type { LitRuleContext, ScopeDefinition, ScopeVariable } from "./rule.ts";
@@ -206,6 +207,15 @@ export function isTaggedWith(
   context: LitRuleContext,
 ): boolean {
   return templateKindOf(importedReference(context, node.tag)) === tag;
+}
+
+/** The Lit markup tag of a tagged template, or `null` for any other tag. */
+export function markupKind(
+  node: TSESTree.TaggedTemplateExpression,
+  context: LitRuleContext,
+): MarkupKind | null {
+  const kind = templateKindOf(importedReference(context, node.tag));
+  return kind === "css" ? null : kind;
 }
 
 /** Whether a tagged template is an `html` template. */
