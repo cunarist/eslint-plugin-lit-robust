@@ -142,6 +142,9 @@ const NAMING: string[] = [
 const TYPED: string[] = [
   "no-mismatched-property-type",
   "no-uncheckable-binding",
+  "no-unknown-attribute",
+  "no-unknown-event",
+  "no-unknown-property",
   "no-unknown-slot",
   "no-unknown-tag",
 ];

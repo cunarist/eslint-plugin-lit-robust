@@ -69,6 +69,12 @@ export function elementType(types: FileTypes, { tag, namespace }: TemplateElemen
   return known.get(key);
 }
 
+/** The type of an element that can be checked: a declared one that is not `any`. */
+export function knownType(types: FileTypes, element: TemplateElement): Type | null {
+  const type = elementType(types, element) ?? null;
+  return type === null || (type.flags & types.native.TypeFlags.Any) !== 0 ? null : type;
+}
+
 /** An expression of a tag's element type, for a question's `value` or `target`. */
 export function elementText({ tag, namespace }: TemplateElement): string {
   return `(null! as ${tagNameMap(namespace)}[${JSON.stringify(tag)}])`;

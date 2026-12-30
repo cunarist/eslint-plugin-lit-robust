@@ -63,6 +63,9 @@ import { noThisAssignInRenderRule } from "./no-this-assign-in-render.ts";
 import { noThisInStaticStylesRule } from "./no-this-in-static-styles.ts";
 import { noTimersRule } from "./no-timers.ts";
 import { noUncheckableBindingRule } from "./no-uncheckable-binding.ts";
+import { noUnknownAttributeRule } from "./no-unknown-attribute.ts";
+import { noUnknownEventRule } from "./no-unknown-event.ts";
+import { noUnknownPropertyRule } from "./no-unknown-property.ts";
 import { noUnknownSlotRule } from "./no-unknown-slot.ts";
 import { noUnknownTagRule } from "./no-unknown-tag.ts";
 import { noUnsafeCssRule } from "./no-unsafe-css.ts";
@@ -160,6 +163,9 @@ export const rules = new Map<string, LitRule>([
   ["no-this-in-static-styles", noThisInStaticStylesRule],
   ["no-timers", noTimersRule],
   ["no-uncheckable-binding", noUncheckableBindingRule],
+  ["no-unknown-attribute", noUnknownAttributeRule],
+  ["no-unknown-event", noUnknownEventRule],
+  ["no-unknown-property", noUnknownPropertyRule],
   ["no-unknown-slot", noUnknownSlotRule],
   ["no-unknown-tag", noUnknownTagRule],
   ["no-unsafe-css", noUnsafeCssRule],
