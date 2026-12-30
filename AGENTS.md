@@ -18,7 +18,9 @@ and follow it before reasoning or responding.
   Oxlint, Oxfmt, type checking, Vitest, tsdown.
 - Ported from the Deno package `jsr:@cunarist/deno-lint-plugin-lit`. The
   published plugin keeps all 82 of its rules, same names and behavior; flag
-  anything that cannot be 1:1 to the user. Rules added since the port
+  anything that cannot be 1:1 to the user. The one exception is
+  `no-invalid-html`, renamed to `no-invalid-tagged-template` and extended to
+  `svg`, `mathml` and CSS (user's decision, 2026-12-30). Rules added since the port
   (`no-render-root-escape`, `no-bind-in-template`, `no-wrapper-arrow-in-template`) need the user's approval and are listed in
   `ADDED_GROUPS` in `tests/configs.test.ts`.
   Status and open questions: `port-from-deno`.
@@ -64,7 +66,8 @@ and follow it before reasoning or responding.
   bumps them with `package.json`, and `tests/package-meta.test.ts` checks both.
 - Rules use ESLint's standard `create` API, typed `LitRule`, with every
   visitor's node parameter annotated. Runtime dependencies are only
-  `@eslint/core` (types), `parse5`, `oxc-parser`, and `oxc-resolver`, in
+  `@eslint/core` (types), `parse5`, `css-tree`, `oxc-parser`, and
+  `oxc-resolver`, in
   `dependencies` and never bundled.
 - No rule uses type information. Lit detection (`isLitComponent`,
   `isTaggedWith`, `tagRegistrations`, `runtimeImports` in `#helpers`) follows

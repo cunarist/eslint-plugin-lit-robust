@@ -5,7 +5,7 @@
  * here the same question is answered by following imports to the declaration
  * with `modules.ts`. The identities are the same: `LitElement` and
  * `ReactiveElement` declared in `lit-element` or `@lit/reactive-element`,
- * `html`/`svg` in `lit-html`, `css` in reactive-element's `css-tag`, and the
+ * `html`/`svg`/`mathml` in `lit-html`, `css` in reactive-element's `css-tag`, and the
  * `customElement` decorator in reactive-element's `custom-element`. A
  * same-named declaration anywhere else is not Lit's.
  */
@@ -16,7 +16,7 @@ import { type Binding, declarationName, resolveExport, resolveLocal } from "./bi
 import type { ModuleFile } from "./modules.ts";
 
 /** A tagged-template kind provided by Lit. */
-export type LitTemplateKind = "html" | "svg" | "css";
+export type LitTemplateKind = "html" | "svg" | "mathml" | "css";
 
 /** The classes every Lit component ultimately extends. */
 const LIT_BASE_NAMES = new Set<string>(["LitElement", "ReactiveElement"]);
@@ -27,11 +27,8 @@ const LIT_BASE_NAMES = new Set<string>(["LitElement", "ReactiveElement"]);
  */
 const LIT_BASE_PACKAGES: RegExp = /\/(?:lit-element|@lit\/reactive-element)\//u;
 
-/** The declaration files of Lit's `html` tag: the plain one and the static one. */
-const HTML_DECLARATION: RegExp = /\/lit-html\/(?:.*\/)?(?:lit-html|static)\.d\.[cm]?ts$/u;
-
-/** The declaration file of Lit's `svg` tag. */
-const SVG_DECLARATION: RegExp = /\/lit-html\/(?:.*\/)?lit-html\.d\.[cm]?ts$/u;
+/** The declaration files of Lit's markup tags: the plain ones and the static ones. */
+const MARKUP_DECLARATION: RegExp = /\/lit-html\/(?:.*\/)?(?:lit-html|static)\.d\.[cm]?ts$/u;
 
 /** The declaration file of Lit's `css` tag. */
 const CSS_DECLARATION: RegExp = /\/@lit\/reactive-element\/(?:.*\/)?css-tag\.d\.[cm]?ts$/u;
@@ -44,9 +41,9 @@ const CUSTOM_ELEMENT_DECLARATION: RegExp =
 function templateDeclaration(kind: LitTemplateKind): RegExp {
   switch (kind) {
     case "html":
-      return HTML_DECLARATION;
     case "svg":
-      return SVG_DECLARATION;
+    case "mathml":
+      return MARKUP_DECLARATION;
     case "css":
       return CSS_DECLARATION;
     default:
@@ -56,7 +53,7 @@ function templateDeclaration(kind: LitTemplateKind): RegExp {
 
 /** Whether a name is one of Lit's template tags. */
 function isTemplateKind(name: string): name is LitTemplateKind {
-  return name === "html" || name === "svg" || name === "css";
+  return name === "html" || name === "svg" || name === "mathml" || name === "css";
 }
 
 /** The Lit template tag a binding is, or `null` for anything else. */

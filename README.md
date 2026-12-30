@@ -34,8 +34,8 @@ A few more quiet ones it spots:
   ([`no-classfield-shadowing`](docs/rules/no-classfield-shadowing.md)).
 - A write in `updated()` that renders every change twice
   ([`no-property-change-in-updated`](docs/rules/no-property-change-in-updated.md)).
-- An unclosed tag that swallows its siblings
-  ([`no-invalid-html`](docs/rules/no-invalid-html.md)).
+- An unclosed tag that swallows its siblings, or CSS the browser silently drops
+  ([`no-invalid-tagged-template`](docs/rules/no-invalid-tagged-template.md)).
 
 ## Install
 
@@ -140,7 +140,7 @@ each links to its docs with incorrect and correct examples.
 | [no-inline-event-attribute](docs/rules/no-inline-event-attribute.md)                           | Disallow inline event handler attributes in templates                                                      | 🧩 |    | 💡 |
 | [no-inner-html-assignment](docs/rules/no-inner-html-assignment.md)                             | Disallow assigning to `innerHTML` or `outerHTML`                                                           | 🧩 |    |    |
 | [no-invalid-escape-sequences](docs/rules/no-invalid-escape-sequences.md)                       | Disallow malformed `\x` and `\u` escapes in templates                                                      | 🧩 |    | 💡 |
-| [no-invalid-html](docs/rules/no-invalid-html.md)                                               | Disallow template markup that is not valid HTML                                                            | 🧩 |    | 💡 |
+| [no-invalid-tagged-template](docs/rules/no-invalid-tagged-template.md)                         | Disallow Lit template markup and CSS that do not parse                                                     | 🧩 |    | 💡 |
 | [no-jsx-attribute-names](docs/rules/no-jsx-attribute-names.md)                                 | Disallow the JSX attribute names `className` and `htmlFor` in templates                                    | 🧩 |    | 💡 |
 | [no-legacy-imports](docs/rules/no-legacy-imports.md)                                           | Disallow Lit 1 module paths and the names Lit 2 removed                                                    | 🧩 |    | 💡 |
 | [no-legacy-template-syntax](docs/rules/no-legacy-template-syntax.md)                           | Disallow Polymer-style `[[...]]` and `{{...}}` bindings in templates                                       | 🧩 |    |    |

@@ -38,7 +38,7 @@ import { noIndexAsRepeatKeyRule } from "./no-index-as-repeat-key.ts";
 import { noInlineEventAttributeRule } from "./no-inline-event-attribute.ts";
 import { noInnerHtmlAssignmentRule } from "./no-inner-html-assignment.ts";
 import { noInvalidEscapeSequencesRule } from "./no-invalid-escape-sequences.ts";
-import { noInvalidHtmlRule } from "./no-invalid-html.ts";
+import { noInvalidTaggedTemplateRule } from "./no-invalid-tagged-template.ts";
 import { noJsxAttributeNamesRule } from "./no-jsx-attribute-names.ts";
 import { noLegacyImportsRule } from "./no-legacy-imports.ts";
 import { noLegacyTemplateSyntaxRule } from "./no-legacy-template-syntax.ts";
@@ -131,7 +131,7 @@ export const rules = new Map<string, LitRule>([
   ["no-inline-event-attribute", noInlineEventAttributeRule],
   ["no-inner-html-assignment", noInnerHtmlAssignmentRule],
   ["no-invalid-escape-sequences", noInvalidEscapeSequencesRule],
-  ["no-invalid-html", noInvalidHtmlRule],
+  ["no-invalid-tagged-template", noInvalidTaggedTemplateRule],
   ["no-jsx-attribute-names", noJsxAttributeNamesRule],
   ["no-legacy-imports", noLegacyImportsRule],
   ["no-legacy-template-syntax", noLegacyTemplateSyntaxRule],
