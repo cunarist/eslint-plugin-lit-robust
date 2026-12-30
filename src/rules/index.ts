@@ -44,6 +44,7 @@ import { noLegacyImportsRule } from "./no-legacy-imports.ts";
 import { noLegacyTemplateSyntaxRule } from "./no-legacy-template-syntax.ts";
 import { noLightDomRule } from "./no-light-dom.ts";
 import { noManualUpdateRule } from "./no-manual-update.ts";
+import { noMismatchedPropertyTypeRule } from "./no-mismatched-property-type.ts";
 import { noMultipleDefaultSlotsRule } from "./no-multiple-default-slots.ts";
 import { noNativeAttributesRule } from "./no-native-attributes.ts";
 import { noPartialPropertyBindingRule } from "./no-partial-property-binding.ts";
@@ -62,6 +63,7 @@ import { noThisAssignInRenderRule } from "./no-this-assign-in-render.ts";
 import { noThisInStaticStylesRule } from "./no-this-in-static-styles.ts";
 import { noTimersRule } from "./no-timers.ts";
 import { noUncheckableBindingRule } from "./no-uncheckable-binding.ts";
+import { noUnknownSlotRule } from "./no-unknown-slot.ts";
 import { noUnknownTagRule } from "./no-unknown-tag.ts";
 import { noUnsafeCssRule } from "./no-unsafe-css.ts";
 import { noUnsafeHtmlRule } from "./no-unsafe-html.ts";
@@ -139,6 +141,7 @@ export const rules = new Map<string, LitRule>([
   ["no-legacy-template-syntax", noLegacyTemplateSyntaxRule],
   ["no-light-dom", noLightDomRule],
   ["no-manual-update", noManualUpdateRule],
+  ["no-mismatched-property-type", noMismatchedPropertyTypeRule],
   ["no-multiple-default-slots", noMultipleDefaultSlotsRule],
   ["no-native-attributes", noNativeAttributesRule],
   ["no-partial-property-binding", noPartialPropertyBindingRule],
@@ -157,6 +160,7 @@ export const rules = new Map<string, LitRule>([
   ["no-this-in-static-styles", noThisInStaticStylesRule],
   ["no-timers", noTimersRule],
   ["no-uncheckable-binding", noUncheckableBindingRule],
+  ["no-unknown-slot", noUnknownSlotRule],
   ["no-unknown-tag", noUnknownTagRule],
   ["no-unsafe-css", noUnsafeCssRule],
   ["no-unsafe-html", noUnsafeHtmlRule],

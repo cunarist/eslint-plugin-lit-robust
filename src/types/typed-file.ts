@@ -81,6 +81,8 @@ interface FileState {
   templates: Map<TSESTree.Node, TemplateModel | null>;
   checks: TypedCheck[];
   gaps: Gap[];
+  /** Where a rule asked for types apart from any template. */
+  requested: SourceRange | null;
   finished: boolean;
 }
 
@@ -94,7 +96,13 @@ function stateOf(context: LitRuleContext): FileState {
   if (known !== undefined) {
     return known;
   }
-  const state: FileState = { templates: new Map(), checks: [], gaps: [], finished: false };
+  const state: FileState = {
+    templates: new Map(),
+    checks: [],
+    gaps: [],
+    requested: null,
+    finished: false,
+  };
   states.set(ast, state);
   return state;
 }
@@ -175,19 +183,30 @@ function finishFile(context: LitRuleContext, state: FileState): void {
   }
   state.finished = true;
   const templates = [...state.templates.values()].filter((template) => template !== null);
-  const [first] = templates;
-  if (first === undefined) {
+  const range = templates[0]?.node.tag.range ?? state.requested;
+  if (range === null) {
     return;
   }
   const reason = runChecks(context, state, templates);
   if (reason !== "") {
-    state.gaps.push({ scope: "FILE", range: first.node.tag.range, reason });
+    state.gaps.push({ scope: "FILE", range, reason });
+  }
+}
+
+/**
+ * Asks for the file's types although it may have no markup template, for a
+ * rule that checks something else. Only a TypeScript file has types to check.
+ */
+export function requestTypes(context: LitRuleContext, range: SourceRange): void {
+  if (TYPESCRIPT_EXTENSIONS.has(extname(lintedRealPath(context)))) {
+    stateOf(context).requested ??= range;
   }
 }
 
 /**
  * The visitor of a typed rule. `check` runs once per file that has a markup
- * template, together with the checks of every other typed rule that is on.
+ * template or asked through `requestTypes`, together with the checks of every
+ * other typed rule that is on.
  */
 export function checkTemplates(
   context: LitRuleContext,
