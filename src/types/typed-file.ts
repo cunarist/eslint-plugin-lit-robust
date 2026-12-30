@@ -10,19 +10,29 @@
  */
 
 import type { RuleVisitor } from "@eslint/core";
+import type { Project } from "@typescript/native/sync";
 import type { TSESTree } from "@typescript-eslint/types";
 import { extname } from "node:path";
 
 import { type LitRuleContext, lintedRealPath, markupKind, type SourceRange } from "#helpers";
 
-import { errorText, isAlive, isUnavailable, startTypes, stopTypes } from "./connection.ts";
+import {
+  type Connection,
+  errorText,
+  isAlive,
+  isUnavailable,
+  startTypes,
+  stopTypes,
+} from "./connection.ts";
 import type { FileTypes } from "./elements.ts";
-import { withProject } from "./projects.ts";
+import { type CheckedText, withProject } from "./projects.ts";
 import {
   type Answer,
   answerQuestions,
   emptyAnswer,
   type Question,
+  typeAt,
+  type VirtualText,
   virtualText,
 } from "./questions.ts";
 import { buildTemplateModel, type TemplateBinding, type TemplateModel } from "./template-model.ts";
@@ -89,6 +99,24 @@ function stateOf(context: LitRuleContext): FileState {
   return state;
 }
 
+/** The types of a file for its report steps, with offsets as its author sees them. */
+function liveTypes(
+  { native }: Connection,
+  project: Project,
+  file: CheckedText,
+  { toVirtualOffset }: VirtualText,
+): FileTypes {
+  return {
+    native,
+    checker: project.checker,
+    file,
+    typeAt: (path, [start, end]) =>
+      path === file.path
+        ? typeAt(project, path, [toVirtualOffset(start), toVirtualOffset(end)])
+        : typeAt(project, path, [start, end]),
+  };
+}
+
 /** Runs both steps of every rule. Answers why when TypeScript has no answers. */
 function runChecks(context: LitRuleContext, state: FileState, templates: TemplateModel[]): string {
   const path = lintedRealPath(context);
@@ -121,8 +149,14 @@ function runChecks(context: LitRuleContext, state: FileState, templates: Templat
       if (asked.size > 0 && !answerQuestions(native, project, path, virtual)) {
         reason = "TypeScript reports no errors in it, as `@ts-nocheck` asks";
       }
+      const types = liveTypes(
+        connection,
+        project,
+        { path, text: context.sourceCode.text },
+        virtual,
+      );
       for (const report of reports) {
-        report({ native, checker: project.checker });
+        report(types);
       }
     });
     return unavailable?.reason ?? reason;
