@@ -27,6 +27,9 @@ export interface CssProblem {
   end: number;
 }
 
+/** What fills the message of a problem. */
+export type CssProblemData = CssProblem["data"];
+
 /** What closes each token that opens a bracket. A function token opens `(`. */
 const CLOSERS = new Map<number, number>([
   [tokenTypes.Function, tokenTypes.RightParenthesis],

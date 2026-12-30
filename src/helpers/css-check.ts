@@ -12,7 +12,13 @@ import { propertyProblems } from "./css-declarations.ts";
 import { isKnownAtRule } from "./css-names.ts";
 import { splitStatements, type CssStatement } from "./css-statements.ts";
 import { selectorError, syntaxError } from "./css-syntax.ts";
-import { checkTokens, type CssProblem, cssTokens, opensBracket } from "./css-tokens.ts";
+import {
+  checkTokens,
+  type CssProblem,
+  type CssProblemData,
+  cssTokens,
+  opensBracket,
+} from "./css-tokens.ts";
 
 /**
  * How CSS is used. A `SHEET` is the content of `<style>`. A `FRAGMENT` is a
@@ -50,12 +56,7 @@ interface Place {
 const CHECKED_PRELUDES = new Set<string>(["layer", "media", "supports"]);
 
 /** Adds a problem over a statement's prelude. */
-function add(
-  check: Check,
-  statement: CssStatement,
-  messageId: string,
-  data: CssProblem["data"],
-): void {
+function add(check: Check, statement: CssStatement, messageId: string, data: CssProblemData): void {
   check.problems.push({ messageId, data, start: statement.start, end: statement.end });
 }
 

@@ -162,10 +162,13 @@ interface LitConfigs {
   all: ConfigObject;
 }
 
+type PluginMeta = Plugin["meta"];
+type PluginRules = Plugin["rules"];
+
 /** The plugin, with its configs known by name. */
 interface LitPlugin {
-  meta?: Plugin["meta"];
-  rules?: Plugin["rules"];
+  meta?: PluginMeta;
+  rules?: PluginRules;
   configs: LitConfigs;
 }
 

@@ -80,11 +80,13 @@ const rules: DummyRuleMap = {
   "project/no-nan": "error",
   "project/no-unsafe-number": "error",
   "project/no-useless-continue": "error",
-  // hugoalh's `no-enum` and `no-inline-function-types`, from explicit-types
+  // hugoalh's `no-enum` and `no-inline-function-types`, and
+  // `no-inline-indexed-access-types`, from explicit-types
   // alone: its other rules target app code, not this plugin's AST-typed
   // sources.
   "explicit-types/no-enum": "error",
   "explicit-types/no-inline-function-types": "error",
+  "explicit-types/no-inline-indexed-access-types": "error",
   // Off, collides with a repo or plugin rule, Oxfmt, or another category rule:
   // `restricted-types` bans `readonly`, which these would ask for.
   "typescript/prefer-readonly-parameter-types": "off",

@@ -13,6 +13,7 @@
 import type {
   CallExpression,
   Class,
+  Directive,
   Expression,
   Function as FunctionNode,
   FunctionBody,
@@ -38,7 +39,7 @@ export interface SourceScope {
   /** What the parameters and locals of the function around it stand for, as in a mixin. */
   locals: Map<string, Located<ValueNode>>;
   /** The statements it stands among, where compiled code goes on setting a class up. */
-  statements: (Statement | ModuleFile["program"]["body"][number])[];
+  statements: (Directive | Statement)[];
 }
 
 /** A node with where it is written. Its offsets are those of `scope.module`. */

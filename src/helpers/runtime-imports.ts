@@ -3,7 +3,7 @@
  * plus what an imported barrel runs from inside its own folder.
  */
 
-import type { Program } from "oxc-parser";
+import type { Directive, Statement } from "oxc-parser";
 
 import { importedModule, type ModuleFile } from "./modules.ts";
 
@@ -17,7 +17,7 @@ function barrelScope(path: string): string | null {
 }
 
 /** Whether an import executes its module rather than being fully erased. */
-function runsImport(statement: Program["body"][number]): boolean {
+function runsImport(statement: Directive | Statement): boolean {
   if (statement.type === "ImportDeclaration") {
     if (statement.importKind === "type") {
       return false;
@@ -44,7 +44,7 @@ function runsImport(statement: Program["body"][number]): boolean {
 }
 
 /** The module specifier of a statement that runs its module, else null. */
-function runtimeSpecifier(statement: Program["body"][number]): string | null {
+function runtimeSpecifier(statement: Directive | Statement): string | null {
   if (!runsImport(statement)) {
     return null;
   }

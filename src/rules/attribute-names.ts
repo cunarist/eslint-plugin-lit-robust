@@ -13,7 +13,9 @@ import {
 } from "#helpers";
 
 /** Name of an object-literal key, for options and `static properties`. */
-function objectKeyName(key: TSESTree.Property["key"]): string | null {
+function objectKeyName(
+  key: TSESTree.PropertyNameComputed | TSESTree.PropertyNameNonComputed,
+): string | null {
   if (key.type === "Identifier") {
     return key.name;
   }
