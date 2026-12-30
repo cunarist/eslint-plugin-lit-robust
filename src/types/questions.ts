@@ -133,7 +133,11 @@ function nodeAt(root: Node, start: number, end: number): Node {
 }
 
 /** The type of the expression that spans exactly a range of a file. */
-function typeAt({ program, checker }: Project, path: string, range: SourceRange): Type | null {
+export function typeAt(
+  { program, checker }: Project,
+  path: string,
+  range: SourceRange,
+): Type | null {
   const root = program.getSourceFile(path);
   return root === undefined ? null : checker.getTypeAtLocation(nodeAt(root, ...range));
 }

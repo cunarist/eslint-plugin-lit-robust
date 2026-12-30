@@ -6,13 +6,16 @@
  */
 
 export * from "./ast.ts";
+export * from "./bindings.ts";
 export * from "./controllers.ts";
 export * from "./css-check.ts";
 export * from "./css-escapes.ts";
 export type { CssProblem } from "./css-tokens.ts";
 export * from "./docs.ts";
+export { isLitBase, litDecoratorName } from "./identity.ts";
 export * from "./lit.ts";
 export * from "./markup.ts";
+export { loadModule, type ModuleFile, moduleFromText, realPath } from "./modules.ts";
 export { isUnchanged, modified } from "./project.ts";
 export * from "./properties.ts";
 export type * from "./rule.ts";

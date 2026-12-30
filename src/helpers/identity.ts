@@ -80,8 +80,18 @@ export function isCustomElementDecorator(binding: Binding | null): boolean {
   );
 }
 
+/** The packages Lit's own decorators come from. */
+const LIT_PACKAGES: RegExp = /\/node_modules\/@lit(?:-labs)?\//u;
+
+/** The name of a decorator Lit's packages declare, or `null` for anyone else's. */
+export function litDecoratorName(binding: Binding | null): string | null {
+  return binding?.kind === "declaration" && LIT_PACKAGES.test(binding.module.path)
+    ? declarationName(binding.node)
+    : null;
+}
+
 /** Whether a binding is `LitElement` or `ReactiveElement` itself. */
-function isLitBase(binding: Binding): boolean {
+export function isLitBase(binding: Binding): boolean {
   if (binding.kind !== "declaration") {
     return false;
   }

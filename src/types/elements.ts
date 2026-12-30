@@ -5,7 +5,10 @@
 
 import type { Checker, Type } from "@typescript/native/sync";
 
+import type { SourceRange } from "#helpers";
+
 import type { Native } from "./connection.ts";
+import type { CheckedText } from "./projects.ts";
 import type { Namespace, TemplateElement } from "./template-model.ts";
 
 /** The global interfaces that map a namespace's tags to types, the main one first. */
@@ -20,10 +23,16 @@ export function tagNameMap(namespace: Namespace): string {
   return TAG_NAME_MAPS.get(namespace)?.[0] ?? "HTMLElementTagNameMap";
 }
 
+/** Reads the type of the expression at a range of a project file, as its author wrote it. */
+export type TypeAt = (path: string, range: SourceRange) => Type | null;
+
 /** The live type information of a file, for the report step. */
 export interface FileTypes {
   native: Native;
   checker: Checker;
+  /** The linted file, as the host holds it. */
+  file: CheckedText;
+  typeAt: TypeAt;
 }
 
 /** What a tag maps to, as `elementType` answers it. */
@@ -58,6 +67,12 @@ export function elementType(types: FileTypes, { tag, namespace }: TemplateElemen
     known.set(key, tag === null ? null : lookUp(types, tag, namespace));
   }
   return known.get(key);
+}
+
+/** The type of an element that can be checked: a declared one that is not `any`. */
+export function knownType(types: FileTypes, element: TemplateElement): Type | null {
+  const type = elementType(types, element) ?? null;
+  return type === null || (type.flags & types.native.TypeFlags.Any) !== 0 ? null : type;
 }
 
 /** An expression of a tag's element type, for a question's `value` or `target`. */

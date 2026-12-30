@@ -25,7 +25,11 @@ It reports a single place when:
 
 - the tag name is a binding, as static `html` allows;
 - the type of an element is `any`, often because its module is not installed;
-- the HTML parser leaves the binding out of the document.
+- the HTML parser leaves the binding out of the document;
+- the source of an element does not settle whether it has an attribute, such as
+  one whose `@property` options are computed;
+- nothing declares an event, but an element in the file comes from a package that
+  documents no events at all.
 
 Examples of **incorrect** code for this rule:
 
