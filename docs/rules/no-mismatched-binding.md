@@ -88,10 +88,11 @@ which follows the HTML standard. A bound value is checked when its type is a
 literal or a union of literals. A plain `string` is not reported.
 
 - Case counts only where HTML says so, as in `type` on `<ol>`.
-- An empty text always passes, since it stands for the default.
+- An empty text always passes.
 - Attributes that take more than a list are not checked, such as `target`, `rel`,
   `autocomplete` on `<input>` and `type` on `<script>`. Neither are experimental
-  and deprecated ones.
+  and deprecated ones, nor those where browsers know more words than the standard
+  allows, such as `wrap` on `<textarea>`.
 
 ### Converters
 

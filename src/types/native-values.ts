@@ -20,7 +20,13 @@ import type { TypedFile } from "./typed-file.ts";
 type AttributeData = Partial<htmlSpec.Attribute>;
 
 /** Attributes the standard limits to a list, although browsers read other values too. */
-const OPEN_IN_BROWSERS = new Set<string>(["accept-charset", "charset", "http-equiv"]);
+const OPEN_IN_BROWSERS = new Set<string>([
+  "accept-charset",
+  "charset",
+  "http-equiv",
+  "shape",
+  "wrap",
+]);
 
 /** The attributes many elements share, by group. */
 const GROUPS = new Map<string, Record<string, AttributeData>>(
@@ -65,7 +71,7 @@ function wordList({ tag }: TemplateElement, name: string): WordList | null {
     : { words: [...type.enum], isCaseSensitive: type.caseInsensitive === false };
 }
 
-/** The first text that is not in the list. An empty one stands for the default. */
+/** The first text that is not in the list. An empty one is never judged. */
 function wrongText({ words, isCaseSensitive }: WordList, texts: string[]): string | null {
   const known = isCaseSensitive ? words : words.map((word) => word.toLowerCase());
   return (

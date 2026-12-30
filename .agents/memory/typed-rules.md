@@ -74,6 +74,16 @@ or a value that already failed pay for it, about 35 ms each.
 the closed lists from `@markuplint/html-spec`, the only source that says whether
 an attribute takes just a list. `vscode-html-languageservice` has no such mark and
 an old `inputmode`, and `html-validate` takes 12 MB. A false report is worse than a
-miss, so whatever the data marks as conditional, experimental, deprecated or
-non-standard is not checked, and `OPEN_IN_BROWSERS` names the three attributes the
-standard limits more than browsers do.
+miss, so an attribute whose type depends on another, or that the data marks as
+experimental, deprecated or non-standard, is not checked. `OPEN_IN_BROWSERS` names
+the few where browsers know more words than the standard allows. The package asks for
+Node 24, but CI runs it on 22.18, and npm and pnpm only warn. Version 4 has no such
+limit and older data.
+
+**Editors (tested 2026-12-30 with `oxlint --lsp` 1.88).** Push and pull diagnostics,
+exact ranges after emoji, unsaved edits, the `lint` block of `vite.config.ts`, and a
+config that gains the plugin while the server runs all work. A file opens in about 1 s
+in memona and vemium, and an edit takes 60 to 230 ms. The TypeScript process ends with
+the server, after `kill -9` too. Two limits come from Oxlint, which lints only the
+edited file and gives a rule no other text. After an edit to an element, the pages that
+use it update on their next edit, and only once the element is saved.

@@ -73,6 +73,7 @@ testRule("native values", rule, {
     // Attributes that take more than a list.
     passes('<a target="frame" rel="any" href="x"></a><input autocomplete="section-a email">'),
     passes('<script type="any/thing"></script><meta http-equiv="any" charset="latin1">'),
+    passes('<textarea wrap="off"></textarea><map><area shape="circ"></map>'),
     // What is not known is not judged.
     passes("<input type=${text}><input type=${any}><input type=${`a-${text}`}>"),
     passes("<input type=${fits}><input type=${ifDefined(maybe)}>"),
