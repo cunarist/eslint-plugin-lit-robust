@@ -5,6 +5,7 @@
  * with offsets mapped back to the file, and doc links.
  */
 
+export * from "./allow-option.ts";
 export * from "./ast.ts";
 export * from "./bindings.ts";
 export * from "./controllers.ts";

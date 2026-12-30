@@ -1,6 +1,6 @@
 # lit-robust/no-invalid-tagged-template
 
-📝 Disallow Lit template markup and CSS that do not parse.
+📝 Disallow Lit template markup and CSS that do not parse, and unknown CSS names.
 
 💼 This rule is enabled in the 🧩 `core` [config](https://github.com/cunarist/eslint-plugin-lit-robust#configs-and-rules).
 
@@ -35,18 +35,29 @@ css-tree's tokenizer, nested rules included, and css-tree parses the pieces.
 The rule reports these problems.
 
 - Brackets that do not pair, and unterminated strings, comments and `url()`.
-- Declarations that are not `name: value`.
+- Declarations that are not `name: value`, that have no value, or that go on
+  into the next one because a `;` is missing.
+- Unknown property names and at-rules, such as `colr` and `@medai`.
 - Bad selectors.
 - Bad `@media`, `@supports` and `@layer` preludes that call no function and
   nest no parentheses. css-tree rejects valid modern syntax elsewhere.
 
 It is accurate or silent.
 
-- A selector, declaration or prelude holding a `${…}` is not checked.
+- A selector or prelude holding a `${…}` is not checked. A declaration holding
+  one is only checked for its name and for having a value, when the name is
+  written out.
+- Custom properties and vendor-prefixed names always pass. So do descriptors,
+  the declarations that sit directly in an at-rule, such as `src` in
+  `@font-face`.
+- An empty rule is a matter of style and is not reported.
 - A `css` template with no `;` or block may be a value, a selector or a query,
   so only its brackets and strings are checked.
-- **Values and property names are not checked.** css-tree's data trails
-  browsers and rejects valid CSS, such as `oklch(from red l c h)`.
+- **What a value means is not checked**, so `color: banana` passes. css-tree's
+  data trails browsers and rejects valid CSS, such as `oklch(from red l c h)`.
+
+The names come from the data behind VS Code's CSS support, which follows
+browsers. The `allow` option takes a name it does not have yet.
 
 Examples of **incorrect** code for this rule:
 
@@ -56,6 +67,18 @@ const t2 = html`<div>a < b</div>`;
 const t3 = svg`<g><path /></gg>`;
 const s = css`a { color red; }`;
 const s2 = css`a { width: calc(1px; }`;
+const s3 = css`
+  a {
+    colr: red;
+  }
+`;
+const s4 = css`
+  @medai (hover) {
+    a {
+      color: red;
+    }
+  }
+`;
 ```
 
 Examples of **correct** code for this rule:
@@ -77,6 +100,18 @@ const s2 = css`
     margin: ${margin}px;
   }
 `;
+```
+
+## Options
+
+- `allow`: names and `*` patterns of properties, and of at-rules with their `@`,
+  that the rule takes as known. Use it for CSS newer than the plugin's data, such
+  as `@function`, or for at-rules that a build step handles.
+
+```ts
+const rules = {
+  "lit-robust/no-invalid-tagged-template": ["error", { allow: ["@function", "item-*"] }],
+};
 ```
 
 ## When Not To Use It

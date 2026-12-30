@@ -101,7 +101,8 @@ tell.
 
 Each rule belongs to exactly one config besides `all`, and links to its docs with
 incorrect and correct examples. Only
-[`no-unknown-attribute`](docs/rules/no-unknown-attribute.md) takes an option.
+[`no-invalid-tagged-template`](docs/rules/no-invalid-tagged-template.md) and
+[`no-unknown-attribute`](docs/rules/no-unknown-attribute.md) take an option.
 
 <!-- prettier-ignore-start -->
 <!-- begin auto-generated rules list -->
@@ -150,7 +151,7 @@ incorrect and correct examples. Only
 | [no-inline-event-attribute](docs/rules/no-inline-event-attribute.md)                           | Disallow inline event handler attributes in templates                                                      | 🧩 |    | 💡 |
 | [no-inner-html-assignment](docs/rules/no-inner-html-assignment.md)                             | Disallow assigning to `innerHTML` or `outerHTML`                                                           | 🧩 |    |    |
 | [no-invalid-escape-sequences](docs/rules/no-invalid-escape-sequences.md)                       | Disallow malformed `\x` and `\u` escapes in templates                                                      | 🧩 |    | 💡 |
-| [no-invalid-tagged-template](docs/rules/no-invalid-tagged-template.md)                         | Disallow Lit template markup and CSS that do not parse                                                     | 🧩 |    | 💡 |
+| [no-invalid-tagged-template](docs/rules/no-invalid-tagged-template.md)                         | Disallow Lit template markup and CSS that do not parse, and unknown CSS names                              | 🧩 |    | 💡 |
 | [no-jsx-attribute-names](docs/rules/no-jsx-attribute-names.md)                                 | Disallow the JSX attribute names `className` and `htmlFor` in templates                                    | 🧩 |    | 💡 |
 | [no-legacy-imports](docs/rules/no-legacy-imports.md)                                           | Disallow Lit 1 module paths and the names Lit 2 removed                                                    | 🧩 |    | 💡 |
 | [no-legacy-template-syntax](docs/rules/no-legacy-template-syntax.md)                           | Disallow Polymer-style `[[...]]` and `{{...}}` bindings in templates                                       | 🧩 |    |    |

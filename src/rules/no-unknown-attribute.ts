@@ -1,6 +1,4 @@
-import { matchesGlob } from "node:path";
-
-import { docsUrl, type LitRule, rangeLoc } from "#helpers";
+import { allowOption, docsUrl, type LitRule, rangeLoc } from "#helpers";
 import {
   attributeOf,
   checkTemplates,
@@ -13,16 +11,6 @@ import {
 
 /** The names authors may choose freely, by how they start. */
 const OPEN_PREFIXES: string[] = ["data-", "aria-"];
-
-/** The names and patterns of the rule's `allow` option. */
-function allowedNames(options: unknown[]): string[] {
-  const [option] = options;
-  const allow: unknown =
-    typeof option === "object" && option !== null ? Reflect.get(option, "allow") : [];
-  return Array.isArray(allow)
-    ? allow.filter((item): item is string => typeof item === "string")
-    : [];
-}
 
 /** The attribute the browser knows by a name on an element, in its exact case, or `null`. */
 function nativeName(types: FileTypes, element: TemplateElement, name: string): string | null {
@@ -106,10 +94,9 @@ export const noUnknownAttributeRule: LitRule = {
     },
   },
   create(context) {
-    const allowed = allowedNames(context.options);
+    const allows = allowOption(context.options);
     const isAllowed = (name: string): boolean =>
-      OPEN_PREFIXES.some((prefix) => name.toLowerCase().startsWith(prefix)) ||
-      allowed.some((pattern) => matchesGlob(name, pattern));
+      OPEN_PREFIXES.some((prefix) => name.toLowerCase().startsWith(prefix)) || allows(name);
     return checkTemplates(context, ({ templates, addGap }) => (types) => {
       const attributes = templates
         .flatMap(({ elements }) => elements)

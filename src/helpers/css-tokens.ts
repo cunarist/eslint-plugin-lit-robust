@@ -16,7 +16,13 @@ export interface CssToken {
 /** A syntax problem and the span it covers, as a message id and its data. */
 export interface CssProblem {
   messageId: string;
-  data: { bracket?: string; detail?: string; name?: string };
+  data: {
+    bracket?: string;
+    detail?: string;
+    name?: string;
+    /** A property, or an at-rule with its `@`, that browsers do not know. */
+    unknown?: string;
+  };
   start: number;
   end: number;
 }

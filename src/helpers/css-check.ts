@@ -1,12 +1,15 @@
 /**
  * Whether CSS parses, accurate or silent. Selectors, declaration names and a
  * few at-rule preludes go to css-tree one by one. Anything holding a binding
- * is skipped, since the bound text can make it whole. Values and property
- * names are not judged, since css-tree's data trails the CSS browsers run.
+ * is skipped, since the bound text can make it whole. The names of properties
+ * and at-rules are checked wherever they are written out. What a value holds is
+ * not judged, since css-tree's data trails the CSS browsers run.
  */
 
 import { parse, type ParseOptions, tokenTypes, walk } from "css-tree";
 
+import { propertyProblems } from "./css-declarations.ts";
+import { isKnownAtRule } from "./css-names.ts";
 import { splitStatements, type CssStatement } from "./css-statements.ts";
 import { type CssProblem, cssTokens, opensBracket, checkTokens } from "./css-tokens.ts";
 
@@ -29,8 +32,17 @@ interface Check {
 /** Where a statement sits. */
 interface Place {
   isTop: boolean;
-  isKeyframes: boolean;
+  /**
+   * Whether a declaration here sets a property. Directly in an at-rule it may
+   * be a descriptor, such as `src` in `@font-face`.
+   */
+  isStyle: boolean;
+  /** The at-rule whose block holds the statement, or `null`. */
+  parent: string | null;
 }
+
+/** At-rules that hold at-rules of their own, such as `@top-left` in `@page`. */
+const OWN_AT_RULES = new Set<string>(["font-feature-values", "page"]);
 
 /**
  * The at-rules whose preludes css-tree parses reliably, as long as they call
@@ -91,6 +103,17 @@ function add(
   check.problems.push({ messageId, data, start: statement.start, end: statement.end });
 }
 
+/** Adds problems whose offsets are into a statement's own text. */
+function addAll(check: Check, { start }: CssStatement, problems: CssProblem[]): void {
+  for (const problem of problems) {
+    check.problems.push({
+      ...problem,
+      start: start + problem.start,
+      end: start + problem.end,
+    });
+  }
+}
+
 /** The name after `@`, lower case, and the prelude after the name. */
 interface AtRule {
   name: string;
@@ -123,9 +146,16 @@ function isSimplePrelude(prelude: string): boolean {
   return true;
 }
 
-/** Checks an at-rule's prelude. */
-function checkAtRule(check: Check, statement: CssStatement, source: string): void {
+/** Checks an at-rule's name and prelude. */
+function checkAtRule(check: Check, statement: CssStatement, source: string, place: Place): void {
   const { name, prelude } = atRule(source);
+  const isOwn = place.parent !== null && OWN_AT_RULES.has(place.parent);
+  if (!name.includes(check.opaque) && !isOwn && !isKnownAtRule(name)) {
+    const end = name.length + 1;
+    const data = { unknown: source.slice(0, end) };
+    addAll(check, statement, [{ messageId: "cssUnknownAtRule", data, start: 0, end }]);
+    return;
+  }
   if (!CHECKED_PRELUDES.has(name) || source.includes(check.opaque) || !isSimplePrelude(prelude)) {
     return;
   }
@@ -138,7 +168,7 @@ function checkAtRule(check: Check, statement: CssStatement, source: string): voi
 /** Checks the selector of a style rule. */
 function checkSelector(check: Check, statement: CssStatement, place: Place): void {
   const source = check.text.slice(statement.start, statement.end);
-  if (place.isKeyframes || source.includes(check.opaque)) {
+  if (place.parent?.endsWith("keyframes") === true || source.includes(check.opaque)) {
     return;
   }
   // A bare block may be a fragment that a selector is put before.
@@ -155,17 +185,23 @@ function checkSelector(check: Check, statement: CssStatement, place: Place): voi
 }
 
 /** Checks a statement with no block that should be a declaration. */
-function checkDeclaration(check: Check, statement: CssStatement, source: string): void {
-  if (source.includes(check.opaque)) {
-    return;
-  }
-  const detail = syntaxError(source, {
-    context: "declaration",
-    parseValue: false,
-    parseCustomProperty: false,
-  });
+function checkDeclaration(
+  check: Check,
+  statement: CssStatement,
+  source: string,
+  place: Place,
+): void {
+  const detail = source.includes(check.opaque)
+    ? null
+    : syntaxError(source, {
+        context: "declaration",
+        parseValue: false,
+        parseCustomProperty: false,
+      });
   if (detail !== null) {
     add(check, statement, "cssDeclaration", { detail });
+  } else if (place.isStyle) {
+    addAll(check, statement, propertyProblems(source, check.opaque));
   }
 }
 
@@ -174,7 +210,7 @@ function checkStatement(check: Check, statement: CssStatement, place: Place): vo
   const source = check.text.slice(statement.start, statement.end);
   const isAtRule = statement.first === tokenTypes.AtKeyword;
   if (isAtRule) {
-    checkAtRule(check, statement, source);
+    checkAtRule(check, statement, source, place);
   } else if (statement.body !== null) {
     checkSelector(check, statement, place);
   } else if (place.isTop && check.usage === "SHEET") {
@@ -182,11 +218,13 @@ function checkStatement(check: Check, statement: CssStatement, place: Place): vo
       add(check, statement, "cssSelector", { detail: '"{" is expected' });
     }
   } else {
-    checkDeclaration(check, statement, source);
+    checkDeclaration(check, statement, source, place);
   }
-  const isKeyframes = isAtRule && atRule(source).name.endsWith("keyframes");
+  const inside: Place = isAtRule
+    ? { isTop: false, isStyle: !place.isTop && place.isStyle, parent: atRule(source).name }
+    : { isTop: false, isStyle: true, parent: null };
   for (const child of statement.body ?? []) {
-    checkStatement(check, child, { isTop: false, isKeyframes });
+    checkStatement(check, child, inside);
   }
 }
 
@@ -213,7 +251,7 @@ export function cssProblems(text: string, opaque: string, usage: CssUsage): CssP
   }
   const check: Check = { text, opaque, usage, problems: [] };
   for (const statement of statements) {
-    checkStatement(check, statement, { isTop: true, isKeyframes: false });
+    checkStatement(check, statement, { isTop: true, isStyle: usage === "FRAGMENT", parent: null });
   }
   return check.problems;
 }
