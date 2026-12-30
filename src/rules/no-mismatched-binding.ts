@@ -16,7 +16,9 @@ import {
   propertyText,
   type Rendered,
   renderedValue,
+  concreteParts,
   isCustomElement,
+  isOpen,
   isWhole,
   literalText,
   type TemplateBinding,
@@ -186,8 +188,8 @@ function gapOf(
       const isUnknown =
         element !== null &&
         !isCustomElement(element) &&
-        rendered.parts.some(({ flags }) => (flags & types.native.TypeFlags.Unknown) !== 0);
-      return rendered.gap ?? (isUnknown ? "its value is typed `unknown`" : null);
+        concreteParts(types, rendered.parts).some((part) => isOpen(types, part));
+      return rendered.gap ?? (isUnknown ? "the type of its value says nothing about it" : null);
     }
     default:
       return rendered.gap;

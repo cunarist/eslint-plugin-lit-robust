@@ -69,6 +69,15 @@ function isPrimitive({ native }: FileTypes, type: Type): boolean {
   );
 }
 
+/** Whether a type says nothing about its values: `unknown`, or `{}`, which is `unknown` less nullish. */
+export function isOpen({ native, checker }: FileTypes, type: Type): boolean {
+  return (
+    (type.flags & native.TypeFlags.Unknown) !== 0 ||
+    ((type.flags & native.TypeFlags.Object) !== 0 &&
+      checker.isTypeAssignableTo(checker.getStringType(), type))
+  );
+}
+
 /** Whether every value of a type is truthy. */
 function isTruthy(types: FileTypes, type: Type): boolean {
   if (type.isLiteralType()) {
@@ -77,8 +86,7 @@ function isTruthy(types: FileTypes, type: Type): boolean {
   return (
     (type.flags & (types.native.TypeFlags.AnyOrUnknown | types.native.TypeFlags.Never)) === 0 &&
     !isPrimitive(types, type) &&
-    // `{}` also holds `0` and `""`.
-    !types.checker.isTypeAssignableTo(types.checker.getStringType(), type)
+    !isOpen(types, type)
   );
 }
 

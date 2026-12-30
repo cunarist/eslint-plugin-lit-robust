@@ -25,7 +25,13 @@ It reports a single place when:
 
 - the tag name is a binding, as static `html` allows;
 - the type of an element is `any`, often because its module is not installed;
-- the HTML parser leaves the binding out of the document.
+- the HTML parser leaves the binding out of the document;
+- the type of a bound value cannot be resolved, often because its module is not
+  installed. A value you typed `any` yourself passes;
+- an attribute gets an `unknown` value, or a `symbol` that may or may not be
+  `nothing`. Annotate the value, for example as `string | typeof nothing`;
+- a directive's `render` returns `unknown`;
+- a property, boolean or event binding is only a part of its value.
 
 Examples of **incorrect** code for this rule:
 
