@@ -106,7 +106,7 @@ export function virtualText(text: string, asked: Map<Question, Answer>): Virtual
   }
   virtual += text.slice(copied);
   return {
-    text: virtual + CANARY,
+    text: asked.size === 0 ? text : virtual + CANARY,
     placed,
     toVirtualOffset: (offset) => offset + (shifts.findLast(({ at }) => at <= offset)?.by ?? 0),
     canary: virtual.length,

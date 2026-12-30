@@ -1,14 +1,16 @@
 /**
  * The TypeScript projects of the linted files, as snapshots of the shared
- * process. The base snapshot holds what is on disk. Each linted file is
- * checked in a snapshot of its own on top of it, which replaces that one file
- * with the text to check, and nothing is ever written.
+ * process. The base snapshot holds what is on disk, and serves a saved file
+ * with no questions as it is. Any other file is checked in a snapshot of its
+ * own on top of it, which replaces that one file with the text to check, and
+ * nothing is ever written.
  *
  * A project is found the way an editor finds it: the nearest `tsconfig.json`
  * that contains the file, project references included.
  */
 
 import type { Project, Snapshot } from "@typescript/native/sync";
+import { readFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 import { isUnchanged, modified } from "#helpers";
@@ -85,6 +87,15 @@ function baseSnapshot(connection: Connection): Snapshot {
   );
 }
 
+/** Whether a file on disk holds exactly a text. */
+function isSaved({ path, text }: CheckedText): boolean {
+  try {
+    return readFileSync(path, "utf8") === text;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Hands over the project of a file with the given text in the file's place.
  * Answers why when there is none.
@@ -95,6 +106,12 @@ export function withProject(
   use: UseProject,
 ): Unavailable | null {
   const base = baseSnapshot(connection);
+  const shared = isSaved(file) ? base.getDefaultProjectForFile(file.path) : undefined;
+  if (shared !== undefined) {
+    // Nothing to replace, so the checker of the files before does for this one.
+    use(shared);
+    return null;
+  }
   // Opening the file also finds the project of one that is new in the editor
   // and not on disk yet.
   const snapshot = base.update({

@@ -26,27 +26,38 @@ export interface FileTypes {
   checker: Checker;
 }
 
-/**
- * The type a tag maps to, or `null` when no map has the tag. `undefined` when
- * the project has no such maps, since its `lib` lacks the DOM.
- */
-export function elementType(
-  { native, checker }: FileTypes,
-  { tag, namespace }: TemplateElement,
-): Type | null | undefined {
+/** What a tag maps to, as `elementType` answers it. */
+export type ElementType = Type | null | undefined;
+
+/** The answers so far, by checker, since files that are checked as saved share one. */
+const elementTypes = new WeakMap<Checker, Map<string, ElementType>>();
+
+/** Looks a tag up in the maps of its namespace. */
+function lookUp({ native, checker }: FileTypes, tag: string, namespace: Namespace): ElementType {
   const maps = (TAG_NAME_MAPS.get(namespace) ?? [])
     .map((name) => checker.resolveName(name, native.SymbolFlags.Interface))
     .filter((map) => map !== undefined);
-  if (maps.length === 0) {
-    return undefined;
-  }
   for (const map of maps) {
-    const type = checker.getTypeOfPropertyOfType(checker.getDeclaredTypeOfSymbol(map), tag ?? "");
+    const type = checker.getTypeOfPropertyOfType(checker.getDeclaredTypeOfSymbol(map), tag);
     if (type !== undefined) {
       return type;
     }
   }
-  return null;
+  return maps.length === 0 ? undefined : null;
+}
+
+/**
+ * The type a tag maps to, or `null` when no map has the tag. `undefined` when
+ * the project has no such maps, since its `lib` lacks the DOM.
+ */
+export function elementType(types: FileTypes, { tag, namespace }: TemplateElement): ElementType {
+  const known = elementTypes.get(types.checker) ?? new Map<string, ElementType>();
+  elementTypes.set(types.checker, known);
+  const key = `${namespace} ${tag ?? ""}`;
+  if (!known.has(key)) {
+    known.set(key, tag === null ? null : lookUp(types, tag, namespace));
+  }
+  return known.get(key);
 }
 
 /** An expression of a tag's element type, for a question's `value` or `target`. */
