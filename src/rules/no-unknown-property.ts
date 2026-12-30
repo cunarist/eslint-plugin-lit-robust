@@ -1,5 +1,5 @@
 import { docsUrl, type LitRule, rangeLoc } from "#helpers";
-import { checkTemplates, knownType, MISSING_PROPERTY, propertyText } from "#types";
+import { canBeSilenced, checkTemplates, knownType, MISSING_PROPERTY, propertyText } from "#types";
 
 /**
  * `no-unknown-property` - rejects a `.prop=` binding for a property the type
@@ -18,29 +18,30 @@ export const noUnknownPropertyRule: LitRule = {
     },
   },
   create(context) {
-    return checkTemplates(context, ({ templates, ask }) => {
-      const asked = templates
+    return checkTemplates(context, ({ templates, ask, afterAnswers }) => (types) => {
+      const isSilenced = canBeSilenced(context);
+      const attributes = templates
         .flatMap(({ elements }) => elements)
-        .flatMap(({ attributes }) => attributes)
-        .filter(({ kind, bindings }) => kind === "PROPERTY" && bindings.length > 0)
-        .map((attribute) => {
-          const { element, name } = attribute;
-          const { template } = element;
-          return { attribute, answer: ask({ template, value: propertyText(element, name) }) };
-        });
-      return (types) => {
-        for (const { attribute, answer } of asked) {
-          const { element, nameRange } = attribute;
+        .flatMap((element) => element.attributes)
+        .filter(({ kind, bindings }) => kind === "PROPERTY" && bindings.length > 0);
+      for (const { element, name, nameRange } of attributes) {
+        const type = knownType(types, element);
+        const isThere = type === null || types.checker.getPropertyOfType(type, name) !== undefined;
+        if (isThere && !isSilenced) {
+          continue;
+        }
+        const answer = ask({ template: element.template, value: propertyText(element, name) });
+        afterAnswers(() => {
           const problem = answer.problems.find(({ code }) => MISSING_PROPERTY.has(code));
-          if (problem !== undefined && knownType(types, element) !== null) {
+          if (problem !== undefined && type !== null) {
             context.report({
               loc: rangeLoc(context.sourceCode, nameRange),
               messageId: "unknownProperty",
               data: { tag: element.tag ?? "", message: problem.message.split("\n")[0] ?? "" },
             });
           }
-        }
-      };
+        });
+      }
     });
   },
 };

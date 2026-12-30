@@ -2,70 +2,38 @@ import type { Type } from "@typescript/native/sync";
 
 import { docsUrl, type LitRule, type LitRuleContext, rangeLoc } from "#helpers";
 import {
-  type Answer,
+  askBinding,
+  type AskedBinding,
+  askProperty,
   attributeMismatch,
   booleanMismatch,
+  canBeSilenced,
   checkConversions,
   checkTemplates,
   elementMismatch,
   eventGap,
   eventMismatch,
   type FileTypes,
+  fitsProperty,
   type Mismatch,
   mismatchedPart,
   partsWithNothing,
   propertyMismatches,
-  propertyText,
   type Rendered,
   type RenderedBindings,
   renderedValue,
   concreteParts,
+  isCheckable,
   isCustomElement,
   isOpen,
   isWhole,
   knownType,
   listenerEvent,
-  literalText,
   lostText,
   type TemplateAttribute,
   type TemplateBinding,
   type TypedFile,
 } from "#types";
-
-/** A binding to check. The type of a value is read where it stands unless it is asked for here. */
-interface Asked {
-  binding: TemplateBinding;
-  /** The value of a property binding, as assigned to the property. */
-  property: Answer | null;
-  /** The value with its literals kept, for a directive made on the spot. */
-  directive: Answer | null;
-}
-
-/** Asks what is needed to check one binding. `null` when there is nothing to check. */
-function askBinding(
-  { ask, bindingText, addGap }: TypedFile,
-  binding: TemplateBinding,
-  source: string,
-): Asked | null {
-  const { template, kind, attribute, expression } = binding;
-  if (attribute === null) {
-    return kind === "CHILD" ? { binding, property: null, directive: null } : null;
-  }
-  if (kind !== "ELEMENT" && kind !== "ATTRIBUTE" && !isWhole(attribute)) {
-    addGap(expression.range, "it is only a part of the value");
-    return null;
-  }
-  const { element, name } = attribute;
-  const isProperty = kind === "PROPERTY";
-  const keepsLiterals = isProperty || (kind === "ATTRIBUTE" && isCustomElement(element));
-  const literals = keepsLiterals ? literalText(source, expression) : null;
-  const target = propertyText(element, name);
-  return {
-    binding,
-    property: isProperty ? ask({ template, value: bindingText(binding), binding, target }) : null,
-    directive: literals === null ? null : ask({ template, value: literals, binding }),
-  };
-}
 
 /** The mismatch of a directive in a place it cannot run in. */
 function placeMismatch(
@@ -88,7 +56,7 @@ function found(mismatch: Mismatch | null): Mismatch[] {
 }
 
 /** The mismatches of the value itself, by the kind of its binding. */
-function valueMismatches(types: FileTypes, asked: Asked, rendered: Rendered): Mismatch[] {
+function valueMismatches(types: FileTypes, asked: AskedBinding, rendered: Rendered): Mismatch[] {
   const { binding, property } = asked;
   const { kind, attribute } = binding;
   if (attribute === null) {
@@ -151,7 +119,7 @@ function gapOf(
 }
 
 /** The type of a bound value, with the literals in a directive kept where they can be. */
-function valueType(types: FileTypes, { binding, property, directive }: Asked): Type | null {
+function valueType(types: FileTypes, { binding, property, directive }: AskedBinding): Type | null {
   return (
     directive?.type() ?? property?.type() ?? types.typeAt(types.file.path, binding.expression.range)
   );
@@ -198,32 +166,28 @@ export const noMismatchedBindingRule: LitRule = {
     },
   },
   create(context) {
+    const { text } = context.sourceCode;
     return checkTemplates(context, (file) => {
       const bindings = file.templates
         .flatMap((template) => template.bindings)
-        .map((binding) => askBinding(file, binding, context.sourceCode.text))
-        .filter((asked) => asked !== null);
+        .filter((binding) => isCheckable(file, binding))
+        .map((binding) => askBinding(file, binding, text));
       return (types) => {
         const known: RenderedBindings = new Map();
+        const isSilenced = canBeSilenced(context);
         for (const asked of bindings) {
           const { binding } = asked;
-          const type = isOnUnknownElement(types, binding) ? null : valueType(types, asked);
-          if (type === null) {
-            continue;
-          }
-          const rendered = renderedValue(types, type);
-          const place = placeMismatch(types, binding, rendered);
-          const gap = gapOf(types, binding, rendered);
-          if (place === null && gap !== null) {
-            file.addGap(binding.expression.range, gap);
-            continue;
-          }
-          const mismatches = place === null ? valueMismatches(types, asked, rendered) : [place];
-          for (const mismatch of mismatches) {
-            report(context, binding, mismatch);
-          }
-          if (mismatches.length === 0) {
-            known.set(binding, rendered);
+          const { kind, attribute } = binding;
+          if (kind !== "PROPERTY" || attribute === null) {
+            const rendered = checkBinding(context, file, types, asked);
+            if (rendered !== null) {
+              known.set(binding, rendered);
+            }
+          } else if (isSilenced || !passesAtHand(types, asked)) {
+            const again = askProperty(file, attribute, binding, text);
+            file.afterAnswers((live) => {
+              checkBinding(context, file, live, again);
+            });
           }
         }
         checkConversions(file, types, known, (attribute, mismatch) => {
@@ -233,6 +197,50 @@ export const noMismatchedBindingRule: LitRule = {
     });
   },
 };
+
+/** Whether a property binding needs no question, since the types at hand show that it is right. */
+function passesAtHand(types: FileTypes, asked: AskedBinding): boolean {
+  const { binding } = asked;
+  if (isOnUnknownElement(types, binding)) {
+    return true;
+  }
+  const type = valueType(types, asked);
+  if (type === null) {
+    return false;
+  }
+  const rendered = renderedValue(types, type);
+  return (
+    placeMismatch(types, binding, rendered) === null &&
+    gapOf(types, binding, rendered) === null &&
+    fitsProperty(types, binding, type, rendered)
+  );
+}
+
+/** Checks one binding and reports it. Answers what it renders, or `null` when that is of no use. */
+function checkBinding(
+  context: LitRuleContext,
+  file: TypedFile,
+  types: FileTypes,
+  asked: AskedBinding,
+): Rendered | null {
+  const { binding } = asked;
+  const type = isOnUnknownElement(types, binding) ? null : valueType(types, asked);
+  if (type === null) {
+    return null;
+  }
+  const rendered = renderedValue(types, type);
+  const place = placeMismatch(types, binding, rendered);
+  const gap = gapOf(types, binding, rendered);
+  if (place === null && gap !== null) {
+    file.addGap(binding.expression.range, gap);
+    return null;
+  }
+  const mismatches = place === null ? valueMismatches(types, asked, rendered) : [place];
+  for (const mismatch of mismatches) {
+    report(context, binding, mismatch);
+  }
+  return mismatches.length === 0 ? rendered : null;
+}
 
 /** Reports a mismatch of a whole attribute, at the value when it is one binding. */
 function reportAttribute(

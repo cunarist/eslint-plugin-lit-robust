@@ -39,8 +39,12 @@ questions uses the shared one.
 
 **Ask only for errors.** `types.typeAt(types.file.path, expression.range)` gives
 the type of a bound value where it stands, with the same literals as a question.
-Only a property assignment and a directive with its literals kept are asked, so
-a file without either stays on the shared snapshot. `listenerEvent` reads the
+A property binding passes when that type fits the property's (`at-hand.ts`). What
+does not pass is asked in a second round, for TypeScript's message. So is what the
+types at hand cannot settle exactly: object literals, functions, generic calls,
+and properties that are readonly, not public or written through a setter. A
+wrong shortcut here loses reports silently, so compare old and new builds over
+many value forms and property kinds before changing it. `listenerEvent` reads the
 event from the overloads of the element's `addEventListener`. The API cannot
 fill in type parameters, so an event inside a generic type is a gap.
 

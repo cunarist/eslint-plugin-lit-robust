@@ -16,6 +16,7 @@
 import type {
   API,
   flattenDiagnosticMessage,
+  ModifierFlags,
   SignatureKind,
   SymbolFlags,
   TypeFlags,
@@ -25,6 +26,7 @@ import { createRequire } from "node:module";
 /** The part of the `typescript/sync` module in use, which only `start` may load. */
 export interface Native {
   API: typeof API;
+  ModifierFlags: typeof ModifierFlags;
   SignatureKind: typeof SignatureKind;
   SymbolFlags: typeof SymbolFlags;
   TypeFlags: typeof TypeFlags;

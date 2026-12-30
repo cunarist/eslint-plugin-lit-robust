@@ -5,9 +5,10 @@
 
 import type { Type } from "@typescript/native/sync";
 
+import { settableType } from "./at-hand.ts";
 import type { ReactiveProperty } from "./class-attributes.ts";
 import type { CheckedAttribute, Converted } from "./converted.ts";
-import { elementType, type FileTypes } from "./elements.ts";
+import type { FileTypes } from "./elements.ts";
 import type { Mismatch } from "./mismatches.ts";
 import type { Answer } from "./questions.ts";
 import { unionParts } from "./rendered.ts";
@@ -21,25 +22,18 @@ function keepsDefault({ native }: FileTypes, { options }: ReactiveProperty, part
   return options.has("useDefault") && (part.flags & native.TypeFlags.Nullable) !== 0;
 }
 
-/** Whether a property that is read and written as one type takes a value. */
+/** Whether a property takes a value by the types at hand. `false` is not a no, it has to be asked. */
 export function isTaken(
   types: FileTypes,
   { attribute, property }: CheckedAttribute,
   value: Type[],
 ): boolean {
-  const { checker, native } = types;
-  const element = elementType(types, attribute.element);
-  const symbol =
-    element === null || element === undefined
-      ? undefined
-      : checker.getPropertyOfType(element, property.name);
-  // A setter can take another type than its getter returns.
-  if (symbol === undefined || (symbol.flags & native.SymbolFlags.SetAccessor) !== 0) {
-    return false;
-  }
-  const type = checker.getTypeOfSymbol(symbol);
-  return value.every(
-    (part) => keepsDefault(types, property, part) || checker.isTypeAssignableTo(part, type),
+  const type = settableType(types, attribute.element, property.name);
+  return (
+    type !== null &&
+    value.every(
+      (part) => keepsDefault(types, property, part) || types.checker.isTypeAssignableTo(part, type),
+    )
   );
 }
 
