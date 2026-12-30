@@ -4,7 +4,7 @@
  * and its data, `null` for a value that is fine.
  */
 
-import type { Signature, Type } from "@typescript/native/sync";
+import type { Type } from "@typescript/native/sync";
 
 import type { FileTypes } from "./elements.ts";
 import { callSignatures, type Rendered, unionParts } from "./rendered.ts";
@@ -160,68 +160,6 @@ export function attributeMismatch(types: FileTypes, name: string, value: Type[])
   // A union holds `boolean` as `false` and `true`.
   const type = checker.typeToString(checker.getBaseTypeOfLiteralType(always));
   return { messageId: "booleanAttribute", data: { name, type } };
-}
-
-/** What a listener is checked against. */
-export interface ListenerTarget {
-  name: string;
-  /** The type `addEventListener` takes for the event, or `null` when it is not known. */
-  listener: Type | null;
-}
-
-/** The type of an event that its element declares, or `null` for an undeclared one. */
-function declaredEvent(types: FileTypes, listener: Type): Type | null {
-  // The overload for any other name takes this union of the DOM types.
-  if (listener.getAliasSymbol()?.name === "EventListenerOrEventListenerObject") {
-    return null;
-  }
-  const signatures = unionParts(listener).flatMap((part) => callSignatures(types, part));
-  const [signature] = signatures;
-  return signature === undefined || signature.parameters.length === 0
-    ? null
-    : types.checker.getParameterType(signature, 0);
-}
-
-/** Whether a function can be called with an event and nothing else. */
-function takesEvent({ checker }: FileTypes, signature: Signature, event: Type): boolean {
-  return (
-    signature.parameters.length === 0 ||
-    checker.isTypeAssignableTo(event, checker.getParameterType(signature, 0))
-  );
-}
-
-/** What is wrong with a value in `@name=${...}`. */
-export function eventMismatch(
-  types: FileTypes,
-  { name, listener }: ListenerTarget,
-  value: Type[],
-): Mismatch | null {
-  const { native, checker } = types;
-  const { TypeFlags } = native;
-  const event = listener === null ? null : declaredEvent(types, listener);
-  for (const part of concreteParts(types, value)) {
-    if ((part.flags & (TypeFlags.Any | TypeFlags.Never | TypeFlags.Nullable)) !== 0) {
-      continue;
-    }
-    const type = checker.typeToString(part);
-    const method = checker.getTypeOfPropertyOfType(part, "handleEvent");
-    const signatures = [part, ...(method === undefined ? [] : [method])].flatMap((called) =>
-      callSignatures(types, called),
-    );
-    // The global `Function` can be called with anything, and says so by name only.
-    if (signatures.length === 0 && part.getSymbol()?.name !== "Function") {
-      return { messageId: "notListener", data: { name, type } };
-    }
-    if (
-      event !== null &&
-      signatures.length > 0 &&
-      !signatures.some((signature) => takesEvent(types, signature, event)) &&
-      !(listener !== null && checker.isTypeAssignableTo(part, listener))
-    ) {
-      return { messageId: "event", data: { name, type, event: checker.typeToString(event) } };
-    }
-  }
-  return null;
 }
 
 /** What is wrong with a value that stands alone on an element. */

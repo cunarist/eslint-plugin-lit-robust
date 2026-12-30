@@ -86,11 +86,6 @@ export function isWhole({ strings }: TemplateAttribute): boolean {
   return strings.length === 2 && strings.every((text) => text === "");
 }
 
-/** Whether an element is a custom one, by its name. */
-export function isCustomElement({ tag, namespace }: TemplateElement): boolean {
-  return namespace === "HTML" && tag?.includes("-") === true;
-}
-
 /** A name for a tag that is a binding, short enough to fit any placeholder. */
 const BOUND_TAG = "lit-bound";
 

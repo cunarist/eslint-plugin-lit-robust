@@ -35,8 +35,13 @@ It reports a single place when:
   the property, or it has none, such as in the JavaScript of a package. The
   report names the type it returns. Return a type for each text, or add
   `useDefault` when only a `null` does not fit;
-- the source of a custom element does not settle what an attribute sets;
-- a property, boolean or event binding is only a part of its value.
+- the event of an event binding is wrapped in a generic type, as in a listener of
+  `CustomEvent<Details[K]>` or a handler `<T>(event: CustomEvent<T>) => void`;
+- a property, boolean or event binding is only a part of its value;
+- the source of an element does not settle whether it has an attribute, such as
+  one whose `@property` options are computed;
+- nothing declares an event, but an element in the file comes from a package that
+  documents no events at all.
 
 Examples of **incorrect** code for this rule:
 

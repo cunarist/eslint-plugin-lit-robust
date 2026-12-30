@@ -3,7 +3,7 @@
  * that the DOM types declare and custom elements add to.
  */
 
-import type { Checker, Type } from "@typescript/native/sync";
+import type { Checker, Program, Type } from "@typescript/native/sync";
 
 import type { SourceRange } from "#helpers";
 
@@ -30,6 +30,7 @@ export type TypeAt = (path: string, range: SourceRange) => Type | null;
 export interface FileTypes {
   native: Native;
   checker: Checker;
+  program: Program;
   /** The linted file, as the host holds it. */
   file: CheckedText;
   typeAt: TypeAt;
@@ -69,6 +70,12 @@ export function elementType(types: FileTypes, { tag, namespace }: TemplateElemen
   return known.get(key);
 }
 
+/** The type of an element that can be checked: a declared one that is not `any`. */
+export function knownType(types: FileTypes, element: TemplateElement): Type | null {
+  const type = elementType(types, element) ?? null;
+  return type === null || (type.flags & types.native.TypeFlags.Any) !== 0 ? null : type;
+}
+
 /** An expression of a tag's element type, for a question's `value` or `target`. */
 export function elementText({ tag, namespace }: TemplateElement): string {
   return `(null! as ${tagNameMap(namespace)}[${JSON.stringify(tag)}])`;
@@ -76,6 +83,12 @@ export function elementText({ tag, namespace }: TemplateElement): string {
 
 /** A name that can follow a dot. */
 const IDENTIFIER: RegExp = /^[\p{ID_Start}$_][\p{ID_Continue}$]*$/u;
+
+/**
+ * TypeScript's errors for a property that does not exist: without and with a
+ * close name, and for a name that only fits in brackets.
+ */
+export const MISSING_PROPERTY = new Set<number>([2339, 2551, 7053]);
 
 /** An expression of a property of a tag's element type, for a question's `target`. */
 export function propertyText(element: TemplateElement, name: string): string {

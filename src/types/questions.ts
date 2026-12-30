@@ -27,8 +27,6 @@ export interface Question {
   value: string;
   /** What `value` is assigned to, such as `propertyText(element, "size")`. */
   target?: string;
-  /** Instead of `target`, a call up to `value`, its last argument, such as `f("size", `. */
-  call?: string;
   /** The binding whose expression `value` holds, if any. */
   binding?: TemplateBinding;
 }
@@ -52,7 +50,7 @@ export interface Answer {
   problems: TypeProblem[];
   /** The type of `value`, as it is where it stands. */
   type: ReadType;
-  /** The type `target` or the parameter of `call` takes, the write type of a property. */
+  /** The type `target` takes, the write type of a property. */
   expected: ReadType;
 }
 
@@ -62,7 +60,6 @@ export interface PlacedQuestion {
   answer: Answer;
   start: number;
   valueStart: number;
-  valueEnd: number;
   end: number;
 }
 
@@ -102,12 +99,10 @@ export function virtualText(text: string, asked: Map<Question, Answer>): Virtual
     virtual += `${text.slice(copied, at)}\${\n`;
     copied = at;
     const start = virtual.length;
-    virtual += question.call ?? (question.target === undefined ? "" : `${question.target}=`);
+    virtual += question.target === undefined ? "" : `${question.target}=`;
     const valueStart = virtual.length;
     virtual += `(${question.value})`;
-    const valueEnd = virtual.length;
-    virtual += question.call === undefined ? "" : ")";
-    placed.push({ question, answer, start, valueStart, valueEnd, end: virtual.length });
+    placed.push({ question, answer, start, valueStart, end: virtual.length });
     virtual += "\n}";
     shifts.push({ at, by: virtual.length - at });
   }
@@ -210,10 +205,10 @@ export function answerQuestions(
     message: native.flattenDiagnosticMessage(error, "\n"),
   }));
   for (const placed of virtual.placed) {
-    const { answer, valueStart, valueEnd } = placed;
+    const { answer, valueStart, end } = placed;
     answer.problems = problemsOf(errors, placed, virtual.toVirtualOffset);
-    answer.type = (): Type | null => typeAt(project, path, [valueStart, valueEnd]);
-    answer.expected = (): Type | null => expectedAt(project, path, [valueStart, valueEnd]);
+    answer.type = (): Type | null => typeAt(project, path, [valueStart, end]);
+    answer.expected = (): Type | null => expectedAt(project, path, [valueStart, end]);
   }
   return errors.some((error) => error.start >= virtual.canary);
 }

@@ -143,6 +143,9 @@ const TYPED: string[] = [
   "no-mismatched-binding",
   "no-nullable-attribute-binding",
   "no-uncheckable-binding",
+  "no-unknown-attribute",
+  "no-unknown-event",
+  "no-unknown-property",
   "no-unknown-tag",
 ];
 

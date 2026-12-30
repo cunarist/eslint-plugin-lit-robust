@@ -160,6 +160,7 @@ testRule("no-mismatched-binding", noMismatchedBindingRule, {
     passes("<x-a .size=${some} .maybe=${nothing} .mode=${noChange}></x-a>"),
     // Other rules report these.
     passes("<x-a .nope=${1} .sise=${2}></x-a><x-b .size=${1} @click=${1}></x-b>"),
+    passes("<x-a .foo-bar=${1}></x-a><p .foo-bar=${text}></p>"),
     // What a directive renders, with its literals.
     passes('<x-a .mode=${live("ON")} .size=${live(count)} .maybe=${ifDefined(maybe)}></x-a>'),
     passes('<x-a .mode=${guard([1], () => "ON")} .size=${until(Promise.resolve(1), 2)}></x-a>'),

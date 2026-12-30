@@ -6,12 +6,10 @@
 import type { Type } from "@typescript/native/sync";
 
 import type { FileTypes } from "./elements.ts";
+import { MISSING_PROPERTY } from "./elements.ts";
 import type { Mismatch } from "./mismatches.ts";
 import type { Answer } from "./questions.ts";
 import type { Rendered } from "./rendered.ts";
-
-/** The errors for a property the element lacks, which `no-unknown-property` reports. */
-const MISSING_PROPERTY = new Set<number>([2339, 2551]);
 
 /** The mismatches TypeScript reports for a value assigned to a property. */
 function assignmentMismatches({ problems }: Answer): Mismatch[] {
