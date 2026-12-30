@@ -9,6 +9,7 @@ import {
   isReactiveProperty,
   keyName,
   type LitRule,
+  type LitRuleContext,
   parentOf,
 } from "#helpers";
 
@@ -92,10 +93,7 @@ function findClassNamed(program: TSESTree.Program, name: string): TSESTree.Class
  * superclass chain; this re-walks it only to collect the same-module ancestors
  * whose reactive properties a field here could shadow.
  */
-function litAncestors(
-  node: ClassNode,
-  context: Parameters<LitRule["create"]>[0],
-): ClassNode[] | null {
+function litAncestors(node: ClassNode, context: LitRuleContext): ClassNode[] | null {
   if (!isLitComponent(node, context)) {
     return null;
   }

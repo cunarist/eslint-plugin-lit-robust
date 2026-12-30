@@ -7,11 +7,11 @@
 import type {
   Class,
   Declaration,
+  Directive,
   ExportDefaultDeclaration,
   ExportNamedDeclaration,
   Function as FunctionNode,
   ModuleExportName,
-  Program,
   Statement,
   VariableDeclarator,
 } from "oxc-parser";
@@ -53,7 +53,7 @@ function declaredNames(declaration: Declaration): [string, DeclarationNode][] {
 }
 
 /** A statement, with an `export` in front of a declaration looked through. */
-function unwrapExport(statement: Program["body"][number]): Statement {
+function unwrapExport(statement: Directive | Statement): Statement {
   if (statement.type === "ExportNamedDeclaration" && statement.declaration !== null) {
     return statement.declaration;
   }
@@ -212,7 +212,7 @@ function defaultExportAnswer(
  */
 function statementAnswer(
   lookup: ExportLookup,
-  statement: Program["body"][number],
+  statement: Directive | Statement,
   starSources: string[],
 ): ExportAnswer {
   switch (statement.type) {

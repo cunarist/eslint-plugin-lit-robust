@@ -29,6 +29,7 @@ import {
   type Expression,
   type Program,
   type PropertyKey,
+  type Directive,
   type Statement,
   type TSInterfaceDeclaration,
   Visitor,
@@ -169,7 +170,7 @@ function declaresTopLevel(module: ModuleFile, name: string): boolean {
 }
 
 /** The names a top-level statement declares. */
-function topLevelNames(raw: Program["body"][number]): string[] {
+function topLevelNames(raw: Directive | Statement): string[] {
   const statement: Statement =
     raw.type === "ExportNamedDeclaration" && raw.declaration !== null ? raw.declaration : raw;
   switch (statement.type) {

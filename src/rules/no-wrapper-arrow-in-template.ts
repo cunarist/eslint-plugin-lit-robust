@@ -21,7 +21,9 @@ interface Forwarded {
 }
 
 /** The call an arrow's body is made of, when it holds nothing else. */
-function onlyCall(body: TSESTree.ArrowFunctionExpression["body"]): TSESTree.CallExpression | null {
+function onlyCall(
+  body: TSESTree.BlockStatement | TSESTree.Expression,
+): TSESTree.CallExpression | null {
   if (body.type === "CallExpression") {
     return body;
   }
@@ -40,8 +42,8 @@ function onlyCall(body: TSESTree.ArrowFunctionExpression["body"]): TSESTree.Call
 
 /** Whether the arguments are exactly the parameters, passed through in order. */
 function passesThrough(
-  params: TSESTree.ArrowFunctionExpression["params"],
-  args: TSESTree.CallExpression["arguments"],
+  params: TSESTree.Parameter[],
+  args: TSESTree.CallExpressionArgument[],
 ): boolean {
   if (params.length !== args.length || params.length > 1) {
     return false;
