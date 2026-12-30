@@ -55,30 +55,16 @@ function lookUp({ native, checker }: FileTypes, tag: string, namespace: Namespac
   return maps.length === 0 ? undefined : null;
 }
 
-/** Looks a tag up in the maps of its namespace, as `elementType` answers it. */
-function lookUpType(types: FileTypes, { tag, namespace }: TemplateElement): ElementType {
+/**
+ * The type a tag maps to, or `null` when no map has the tag. `undefined` when
+ * the project has no such maps, since its `lib` lacks the DOM.
+ */
+export function elementType(types: FileTypes, { tag, namespace }: TemplateElement): ElementType {
   const known = elementTypes.get(types.checker) ?? new Map<string, ElementType>();
   elementTypes.set(types.checker, known);
   const key = `${namespace} ${tag ?? ""}`;
   if (!known.has(key)) {
     known.set(key, tag === null ? null : lookUp(types, tag, namespace));
-  }
-  return known.get(key);
-}
-
-/** The element types looked up so far with each checker, by namespace and tag. */
-const found = new WeakMap<Checker, Map<string, Type | null | undefined>>();
-
-/**
- * The type a tag maps to, or `null` when no map has the tag. `undefined` when
- * the project has no such maps, since its `lib` lacks the DOM.
- */
-export function elementType(types: FileTypes, element: TemplateElement): Type | null | undefined {
-  const known = found.get(types.checker) ?? new Map<string, Type | null | undefined>();
-  found.set(types.checker, known);
-  const key = `${element.namespace} ${element.tag}`;
-  if (!known.has(key)) {
-    known.set(key, lookUpType(types, element));
   }
   return known.get(key);
 }
