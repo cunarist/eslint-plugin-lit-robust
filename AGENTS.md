@@ -67,7 +67,8 @@ and follow it before reasoning or responding.
   bumps them with `package.json`, and `tests/package-meta.test.ts` checks both.
 - Rules use ESLint's standard `create` API, typed `LitRule`, with every
   visitor's node parameter annotated. Runtime dependencies are only
-  `@eslint/core` (types), `parse5`, `css-tree`, `@typescript/native`, `oxc-parser`,
+  `@eslint/core` (types), `parse5`, `css-tree`, `vscode-css-languageservice`
+  (its CSS names only), `@typescript/native`, `oxc-parser`,
   `oxc-resolver`, `html-element-attributes`, and `svg-element-attributes`, in
   `dependencies` and never bundled.
 - Only the rules of the `typed` config use type information, through `#types`,

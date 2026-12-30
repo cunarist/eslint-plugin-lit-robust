@@ -2,6 +2,7 @@ import type { TSESTree } from "@typescript-eslint/types";
 import { html, type ParserError } from "parse5";
 
 import {
+  allowOption,
   CSS_PLACEHOLDER_MARK,
   cssPlaceholders,
   cook,
@@ -160,7 +161,7 @@ interface CssRegion {
   usage: CssUsage;
 }
 
-/** Reports the CSS syntax problems of one region. */
+/** Reports the CSS problems of one region. */
 function checkCss(context: LitRuleContext, source: TemplateSource, region: CssRegion): void {
   const raw = source.text.slice(region.start, region.end);
   const cooked = cook(cssPlaceholders(raw, source.bindings));
@@ -169,7 +170,12 @@ function checkCss(context: LitRuleContext, source: TemplateSource, region: CssRe
       region.start + (cooked.origins[problem.start] ?? 0),
       region.start + (cooked.origins[problem.end] ?? raw.length),
     );
+  const allows = allowOption(context.options);
   for (const problem of cssProblems(cooked.text, CSS_PLACEHOLDER_MARK, region.usage)) {
+    const { unknown } = problem.data;
+    if (unknown !== undefined && allows(unknown.toLowerCase())) {
+      continue;
+    }
     context.report({
       loc: rangeLoc(context.sourceCode, rangeOf(problem)),
       messageId: problem.messageId,
@@ -227,7 +233,7 @@ function markupKind(
 
 /**
  * `no-invalid-tagged-template` - rejects markup or CSS inside a Lit tagged
- * template that does not parse.
+ * template that does not parse, and CSS names no browser knows.
  *
  * parse5 surfaces tokenizer problems through `onParseError`. It does not treat
  * an unclosed element as an error, so that case is found structurally: an
@@ -238,11 +244,19 @@ export const noInvalidTaggedTemplateRule: LitRule = {
   meta: {
     type: "problem",
     docs: {
-      description: "Disallow Lit template markup and CSS that do not parse",
+      description: "Disallow Lit template markup and CSS that do not parse, and unknown CSS names",
       url: docsUrl("no-invalid-tagged-template"),
     },
     hasSuggestions: true,
-    schema: [],
+    schema: [
+      {
+        type: "object",
+        properties: {
+          allow: { type: "array", items: { type: "string" }, uniqueItems: true },
+        },
+        additionalProperties: false,
+      },
+    ],
     messages: {
       strayLessThan: "Unexpected stray `<` in template markup.",
       unterminatedTag: "Unterminated tag in template markup.",
@@ -262,6 +276,10 @@ export const noInvalidTaggedTemplateRule: LitRule = {
       cssBadUrl: "Invalid `url()` in CSS.",
       cssSelector: "Invalid CSS selector ({{detail}}).",
       cssDeclaration: "Invalid CSS declaration ({{detail}}).",
+      cssEmptyValue: "Missing value in a CSS declaration.",
+      cssMissingSemicolon: "Missing `;` before this CSS declaration.",
+      cssUnknownProperty: "Unknown CSS property `{{unknown}}`.",
+      cssUnknownAtRule: "Unknown CSS at-rule `{{unknown}}`.",
       cssPrelude: "Invalid `@{{name}}` prelude ({{detail}}).",
     },
   },

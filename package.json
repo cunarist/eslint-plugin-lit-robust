@@ -46,7 +46,8 @@
     "oxc-parser": "^0.154.0",
     "oxc-resolver": "^11.24.2",
     "parse5": "^8.0.1",
-    "svg-element-attributes": "^2.2.0"
+    "svg-element-attributes": "^2.2.0",
+    "vscode-css-languageservice": "^6.3.10"
   },
   "devDependencies": {
     "@lit/reactive-element": "^2.1.2",

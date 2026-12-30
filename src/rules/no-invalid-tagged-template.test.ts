@@ -16,6 +16,12 @@ const strayCode = `const t = html\`<div>a < b</div>\`;${IMPORTS}`;
 
 const svgCode = template("svg", "<linearGradient><stop /></lineargradient2>");
 
+const unknownCode = template("css", "a { margin: 0; colr: red }");
+
+const atRuleCode = template("css", "@medai (hover) { a { color: red } }");
+
+const semicolonCode = template("css", "a { color: red margin: 0 }");
+
 const cssCode = template("css", ".a { color red; }");
 
 const escapedCode = template("css", String.raw`.a::after { content: "\\201C"; color red }`);
@@ -59,11 +65,14 @@ testRule("no-invalid-tagged-template", noInvalidTaggedTemplateRule, {
       "css",
       "a { --x: { a: b }; --y:; width: anchor-size(width); -webkit-mask: none; *zoom: 1 }",
     ),
-    template("css", "a { b: if(style(--x: 1): 2; else: 3); c: attr(data-x type(<number>), 1) }"),
-    template("css", "a { b: color-mix(in oklab, red 10%, blue) !important; c: url(a.png) }"),
+    template(
+      "css",
+      "a { order: if(style(--x: 1): 2; else: 3); width: attr(data-x type(<number>), 1) }",
+    ),
+    template("css", "a { color: color-mix(in oklab, red 10%, blue) !important; src: url(a.png) }"),
     template("css", "a:has(> img):not(:is(.a, .b)), li:nth-child(2n+1 of .x) { x: y }"),
     template("css", "/* it's { */ a { content: '}' }"),
-    template("css", String.raw`a::after { content: "\\201C"; b: '\\'' }`),
+    template("css", String.raw`a::after { content: "\\201C"; quotes: '\\'' }`),
 
     // allows fragments of CSS
     template("css", "4px"),
@@ -76,7 +85,26 @@ testRule("no-invalid-tagged-template", noInvalidTaggedTemplateRule, {
     template("css", "{ x: y }"),
     template("css", ""),
 
+    // knows the names of current CSS
+    template("css", "a { field-sizing: content; anchor-name: --a; corner-shape: squircle }"),
+    template("css", "a { COLOR: red; -webkit-anything: 1; --Any-Thing: 1; grid-gap: 1px }"),
+    template("css", "@property --x { syntax: '<number>'; inherits: false; initial-value: ; }"),
+    template("css", "@view-transition { navigation: auto } @position-try --a { inset: 0 }"),
+    template("css", "@scope (.a) to (.b) { :scope { color: red } } @-moz-document x { }"),
+    template("svg", "<style>path { fill: red; stroke-width: 2 }</style>"),
+
+    // leaves descriptors and the at-rules of at-rules alone
+    template("css", "@counter-style c { system: cyclic; any-descriptor: 1 }"),
+    template("css", "@page { any-descriptor: 1; @top-left { content: 'x' } }"),
+    template("css", "@font-feature-values F { @styleset { nice: 1 } }"),
+
+    // allows an empty rule
+    template("css", "a { } b { /* later */ }"),
+
     // never reports what a binding may complete
+    template("css", "@${rule} x { a { color: red } } @layer-${x} { a { color: red } }"),
+    template("css", "a { ${before}colr: red; color: ${c} margin: 0; ${d} any: b }"),
+    template("css", "a { color: ${empty}; }"),
     template("css", "a { color: ${c}; margin: ${m}px ${n}; width: calc(${w} * 2) }"),
     template("css", "a { ${declarations} }"),
     template("css", "a { ${first} color: red; ${second}; ${third} }"),
@@ -164,6 +192,61 @@ testRule("no-invalid-tagged-template", noInvalidTaggedTemplateRule, {
     },
     { code: template("css", "color: red; gap 4px;"), errors: [{ messageId: "cssDeclaration" }] },
     { code: template("css", "a { : red }"), errors: [{ messageId: "cssDeclaration" }] },
+    {
+      code: unknownCode,
+      errors: [
+        {
+          messageId: "cssUnknownProperty",
+          data: { unknown: "colr" },
+          ...spanOf(unknownCode, "colr"),
+        },
+      ],
+    },
+    {
+      code: atRuleCode,
+      errors: [
+        {
+          messageId: "cssUnknownAtRule",
+          data: { unknown: "@medai" },
+          ...spanOf(atRuleCode, "@medai"),
+        },
+      ],
+    },
+    {
+      code: semicolonCode,
+      errors: [{ messageId: "cssMissingSemicolon", ...spanOf(semicolonCode, "margin:") }],
+    },
+    { code: template("css", "a { color: ; }"), errors: [{ messageId: "cssEmptyValue" }] },
+    { code: template("css", "a { color: /* red */ }"), errors: [{ messageId: "cssEmptyValue" }] },
+    { code: template("css", "a { colr: ${c} }"), errors: [{ messageId: "cssUnknownProperty" }] },
+    {
+      code: template("css", "colr: red; margin: 0;"),
+      errors: [{ messageId: "cssUnknownProperty" }],
+    },
+    {
+      code: template("css", "a { @media (hover) { colr: red } & b { colr: red } }"),
+      errors: [{ messageId: "cssUnknownProperty" }, { messageId: "cssUnknownProperty" }],
+    },
+    {
+      code: template("css", "@keyframes k { from { colr: red } }"),
+      errors: [{ messageId: "cssUnknownProperty" }],
+    },
+    {
+      code: template("css", "@contaner ${query} { a { color: red } }"),
+      errors: [{ messageId: "cssUnknownAtRule" }],
+    },
+    {
+      code: template(
+        "css",
+        "@function --f() { a: b } a { inset-area: top; new-one: 1; colr: red }",
+      ),
+      options: [{ allow: ["@function", "inset-area", "new-*"] }],
+      errors: [{ messageId: "cssUnknownProperty", data: { unknown: "colr" } }],
+    },
+    {
+      code: template("html", "<style>@medai x { } a { colr: red }</style>"),
+      errors: [{ messageId: "cssUnknownAtRule" }, { messageId: "cssUnknownProperty" }],
+    },
     {
       code: template("css", "a { color: red !important x }"),
       errors: [{ messageId: "cssDeclaration" }],
