@@ -103,10 +103,14 @@ function namespaceOf(element: ParsedElement): Namespace {
   }
 }
 
-/** Whether a binding starts the name in a start or end tag. */
+/** What cannot stand between the `<` of a tag and the end of its name. */
+const NAME_ENDS: string[] = [" ", "\n", "\r", "\t", "\f", ">", "!"];
+
+/** Whether a binding is in the name of a start or end tag, as in `<x-${name}>`. */
 function isTagBinding(node: TSESTree.TaggedTemplateExpression, index: number): boolean {
   const before = node.quasi.quasis[index]?.value.raw ?? "";
-  return before.endsWith("<") || before.endsWith("</");
+  const open = before.lastIndexOf("<");
+  return open !== -1 && !NAME_ENDS.some((end) => before.includes(end, open));
 }
 
 /**
@@ -204,18 +208,16 @@ class ModelBuilder {
     }
     const element: TemplateElement = {
       template: this.model,
-      tag: node.tagName === BOUND_TAG || hasPlaceholder(node.tagName) ? null : node.tagName,
+      tag: node.tagName.endsWith(BOUND_TAG) ? null : node.tagName,
       namespace: namespaceOf(node),
       tagRange,
       parent,
       attributes: [],
     };
     elements.push(element);
-    if (node.tagName === BOUND_TAG) {
+    if (element.tag === null) {
       const [index] = placeholderIndices(this.#source.text.slice(nameStart));
       this.#place(bindingPlaceholder(index ?? 0), { kind: "TAG", element });
-    } else {
-      this.#place(node.tagName, { kind: "TAG", element });
     }
     for (const [key, location] of Object.entries(node.sourceCodeLocation?.attrs ?? {})) {
       const value = node.attrs.find(

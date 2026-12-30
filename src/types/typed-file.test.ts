@@ -5,7 +5,7 @@ import { afterAll, describe, expect, it, vi } from "vite-plus/test";
 import type { LitRule } from "#helpers";
 import { type ExpectedError, testRule, writeProject } from "#testing";
 
-import { isUnavailable, startTypes, stopTypes } from "./connection.ts";
+import { isAlive, isUnavailable, startTypes, stopTypes } from "./connection.ts";
 import { propertyText } from "./elements.ts";
 import { type UseProject, withProject } from "./projects.ts";
 import { checkTemplates } from "./typed-file.ts";
@@ -232,6 +232,18 @@ describe("withProject", () => {
     expect(inProject(join(edited, "loose.ts"), "", () => {})).toBe(
       "no `tsconfig.json` includes it",
     );
+  });
+
+  it("starts again after the process is gone", () => {
+    const connection = startTypes();
+    if (isUnavailable(connection)) {
+      throw new Error(connection.reason);
+    }
+    connection.api.close();
+    expect(isAlive(connection)).toBe(false);
+    expect(() => countErrors(user)).toThrow();
+    stopTypes();
+    expect(countErrors(user)).toBe(0);
   });
 
   it("starts again after a stop", () => {

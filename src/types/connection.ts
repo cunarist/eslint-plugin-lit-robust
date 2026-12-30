@@ -92,10 +92,16 @@ export function startTypes(): Connection | Unavailable {
 
 /** Stops the shared process. The next question starts a new one. */
 export function stopTypes(): void {
-  if (current !== null && !isUnavailable(current)) {
-    current.api.close();
-  }
+  const stopped = current;
   current = null;
+  if (stopped === null || isUnavailable(stopped)) {
+    return;
+  }
+  try {
+    stopped.api.close();
+  } catch {
+    // Closing talks to the process first, which fails when it has died.
+  }
 }
 
 /** Whether the process still answers, asked after a request failed. */
