@@ -85,10 +85,15 @@ export interface ValidCase {
   filename: string;
 }
 
+/** An invalid case, whose options are plain JSON as both testers take them. */
+export interface InvalidCase extends EslintRuleTester.InvalidTestCase {
+  options?: Record<string, string[]>[];
+}
+
 /** The cases one rule is tested against, written in ESLint's shape. */
 interface RuleCases {
   valid: (string | ValidCase)[];
-  invalid: EslintRuleTester.InvalidTestCase[];
+  invalid: InvalidCase[];
 }
 
 /** A valid case with its filename made absolute. */
@@ -171,6 +176,7 @@ export function testRule(name: string, rule: RuleDefinition, cases: RuleCases): 
           code: test.code,
           filename: filenameOf(test.filename),
           errors: oxlintErrors(test.errors),
+          ...(test.options === undefined ? {} : { options: test.options }),
           ...(test.output === undefined ? {} : { output: test.output }),
         })),
       });

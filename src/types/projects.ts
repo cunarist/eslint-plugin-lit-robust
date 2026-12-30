@@ -40,6 +40,14 @@ interface Loaded {
 let loaded: Loaded | null = null;
 
 /**
+ * Stands for the state of the files on disk that the projects were loaded
+ * from. What is read from those files holds until this is another object.
+ */
+export function diskState(): object {
+  return loaded ?? {};
+}
+
+/**
  * The modification times a snapshot depends on: every project's own files,
  * their folders, which change as files come and go, its config files, and
  * its `node_modules` folders, which change on an install.

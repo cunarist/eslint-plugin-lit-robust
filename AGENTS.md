@@ -8,7 +8,7 @@ and follow it before reasoning or responding.
 ## Project
 
 - **eslint-plugin-lit-robust**: lint rules for Lit web components. One
-  ESLint plugin that also runs under Oxlint. Namespace `lit-robust`, 89
+  ESLint plugin that also runs under Oxlint. Namespace `lit-robust`, 92
   rules in six presets (`core`, `strict`, `dom-ref`, `reactive-controller`,
   `naming`, `typed`).
 - The package has 2 entries, each with only a default export, the same plugin:
@@ -67,14 +67,14 @@ and follow it before reasoning or responding.
   bumps them with `package.json`, and `tests/package-meta.test.ts` checks both.
 - Rules use ESLint's standard `create` API, typed `LitRule`, with every
   visitor's node parameter annotated. Runtime dependencies are only
-  `@eslint/core` (types), `parse5`, `css-tree`, `@typescript/native`, `oxc-parser`, and
-  `oxc-resolver`, in
+  `@eslint/core` (types), `parse5`, `css-tree`, `@typescript/native`, `oxc-parser`,
+  `oxc-resolver`, `html-element-attributes`, and `svg-element-attributes`, in
   `dependencies` and never bundled.
 - Only the rules of the `typed` config use type information, through `#types`,
   which runs the plugin's own TypeScript 7 (`@typescript/native`). Nothing else
   may import that package as a value, since a run with no typed rule must not
   load it. What a typed rule cannot check it hands to `no-uncheckable-binding`.
-  See `typed-rules`. Lit detection (`isLitComponent`,
+  See `typed-rules` and `component-metadata`. Lit detection (`isLitComponent`,
   `isTaggedWith`, `tagRegistrations`, `runtimeImports` in `#helpers`) follows
   imports into other files and packages; it is accurate or silent. See
   `cross-file-detection` and `registration-index`.

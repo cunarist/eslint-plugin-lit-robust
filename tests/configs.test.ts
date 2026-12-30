@@ -126,6 +126,9 @@ const ADDED_GROUPS = new Map<string, string[]>([
       "no-mismatched-binding",
       "no-nullable-attribute-binding",
       "no-uncheckable-binding",
+      "no-unknown-attribute",
+      "no-unknown-event",
+      "no-unknown-property",
       "no-unknown-tag",
     ],
   ],
@@ -161,7 +164,7 @@ function configRuleIds(name: string): string[] {
 describe("plugin.rules", () => {
   it("holds exactly the 82 rules of the Deno package, plus the added ones", () => {
     expect(DENO_RULES).toHaveLength(82);
-    expect(RULES).toHaveLength(89);
+    expect(RULES).toHaveLength(92);
     expect(Object.keys(plugin.rules ?? {}).toSorted()).toEqual(RULES.toSorted());
   });
 });
@@ -180,7 +183,7 @@ describe("plugin.configs", () => {
 
 describe("plugin.configs.all", () => {
   it("turns on every rule in the plugin", () => {
-    expect(Object.keys(plugin.configs.all.rules ?? {})).toHaveLength(89);
+    expect(Object.keys(plugin.configs.all.rules ?? {})).toHaveLength(92);
     const ruleIds = Object.keys(plugin.rules ?? {}).map((id) => `${NAMESPACE}/${id}`);
     expect(Object.keys(plugin.configs.all.rules ?? {}).toSorted()).toEqual(ruleIds.toSorted());
   });

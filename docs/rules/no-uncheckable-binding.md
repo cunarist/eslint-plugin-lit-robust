@@ -31,7 +31,11 @@ It reports a single place when:
 - an attribute gets an `unknown` value, or a `symbol` that may or may not be
   `nothing`. Annotate the value, for example as `string | typeof nothing`;
 - a directive's `render` returns `unknown`;
-- a property, boolean or event binding is only a part of its value.
+- a property, boolean or event binding is only a part of its value;
+- the source of an element does not settle whether it has an attribute, such as
+  one whose `@property` options are computed;
+- nothing declares an event, but an element in the file comes from a package that
+  documents no events at all.
 
 Examples of **incorrect** code for this rule:
 

@@ -17,6 +17,9 @@ importers:
       css-tree:
         specifier: ^3.2.1
         version: 3.2.1
+      html-element-attributes:
+        specifier: ^3.5.0
+        version: 3.5.0
       oxc-parser:
         specifier: ^0.154.0
         version: 0.154.0
@@ -26,6 +29,9 @@ importers:
       parse5:
         specifier: ^8.0.1
         version: 8.1.1
+      svg-element-attributes:
+        specifier: ^2.2.0
+        version: 2.2.0
     devDependencies:
       '@lit/reactive-element':
         specifier: ^2.1.2
@@ -1443,6 +1449,9 @@ packages:
     resolution: {integrity: sha512-EykJT/Q1KjTWctppgIAgfSO0tKVuZUjhgMr17kqTumMl6Afv3EISleU7qZUzoXDFTAHTDC4NOoG/ZxU3EvlMPQ==}
     engines: {node: '>=8'}
 
+  html-element-attributes@3.5.0:
+    resolution: {integrity: sha512-rU2BFhp0kQla9sqPBI46C+zbP6PFOtD7z6XNAJ6as+cGecCDXLx0W3aIs6XdPLmBBG/Fy1meRi/n65Exofz4Qw==}
+
   ignore@5.3.2:
     resolution: {integrity: sha512-hsBTNUqQTDwkWtcdYI2i06Y/nUBEsNEDJKjWdigLvegy8kDuJAS8uRlpkkcQpyEXL0Z/pjDy5HBmMjRCJ2gq+g==}
     engines: {node: '>= 4'}
@@ -1818,6 +1827,9 @@ packages:
   supports-color@7.2.0:
     resolution: {integrity: sha512-qpCAvRl9stuOHveKsn7HncJRvv501qIacKzQlO/+Lwxc9+0q2wLyv4Dfvt80/DPn2pqOBsJdDiogXGR9+OvwRw==}
     engines: {node: '>=8'}
+
+  svg-element-attributes@2.2.0:
+    resolution: {integrity: sha512-t/7bOuynnY9XNkGAiMFq7nNsSqzoBQj4PZ1luVaSE1l2iZqAb1HctffddeQcKbXgYtBcHuzp6oauj5FWwo/mOw==}
 
   table@6.10.2:
     resolution: {integrity: sha512-8hxlFbKvz0li0OBM24GXVZjoY+tUweFlcLAiJVoSSg9+J/SyigcLPcNDcq9uIH6GaB1P6YN4WLPFblhWxetPHQ==}
@@ -2980,6 +2992,8 @@ snapshots:
 
   has-flag@4.0.0: {}
 
+  html-element-attributes@3.5.0: {}
+
   ignore@5.3.2: {}
 
   import-fresh@3.3.1:
@@ -3372,6 +3386,8 @@ snapshots:
   supports-color@7.2.0:
     dependencies:
       has-flag: 4.0.0
+
+  svg-element-attributes@2.2.0: {}
 
   table@6.10.2:
     dependencies:

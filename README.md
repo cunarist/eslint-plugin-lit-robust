@@ -99,8 +99,9 @@ tell.
 | `typed`               | Templates that match TypeScript's types, with nothing left unchecked in silence.             |
 | `all`                 | Every rule, including ones added later.                                                      |
 
-Each rule belongs to exactly one config besides `all`. Rules take no options;
-each links to its docs with incorrect and correct examples.
+Each rule belongs to exactly one config besides `all`, and links to its docs with
+incorrect and correct examples. Only
+[`no-unknown-attribute`](docs/rules/no-unknown-attribute.md) takes an option.
 
 <!-- prettier-ignore-start -->
 <!-- begin auto-generated rules list -->
@@ -175,6 +176,9 @@ each links to its docs with incorrect and correct examples.
 | [no-this-in-static-styles](docs/rules/no-this-in-static-styles.md)                             | Disallow `this` inside `static styles`                                                                     | 🧩 |    |    |
 | [no-timers](docs/rules/no-timers.md)                                                           | Disallow `setTimeout`, `setInterval`, `requestAnimationFrame`, and `queueMicrotask` inside a Lit component | 🔄 |    |    |
 | [no-uncheckable-binding](docs/rules/no-uncheckable-binding.md)                                 | Disallow template bindings that cannot be type-checked                                                     | 🧬 |    |    |
+| [no-unknown-attribute](docs/rules/no-unknown-attribute.md)                                     | Disallow attributes the element does not have                                                              | 🧬 |    |    |
+| [no-unknown-event](docs/rules/no-unknown-event.md)                                             | Disallow event bindings to events that nothing declares                                                    | 🧬 |    |    |
+| [no-unknown-property](docs/rules/no-unknown-property.md)                                       | Disallow property bindings to properties the element does not have                                         | 🧬 |    |    |
 | [no-unknown-tag](docs/rules/no-unknown-tag.md)                                                 | Disallow elements in templates that no tag name map declares                                               | 🧬 |    |    |
 | [no-unsafe-css](docs/rules/no-unsafe-css.md)                                                   | Disallow `unsafeCSS` from Lit                                                                              | 🧩 |    |    |
 | [no-unsafe-html](docs/rules/no-unsafe-html.md)                                                 | Disallow the `unsafeHTML` and `unsafeSVG` directives                                                       | 🧩 |    |    |

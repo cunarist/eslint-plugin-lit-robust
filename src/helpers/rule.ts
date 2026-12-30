@@ -82,7 +82,7 @@ export interface LitSourceCode extends TextSourceCode {
 export interface LitRuleTypes extends RuleDefinitionTypeOptions {
   LangOptions: LanguageOptions;
   Code: LitSourceCode;
-  RuleOptions: never[];
+  RuleOptions: unknown[];
   Visitor: RuleVisitor;
   Node: TSESTree.Node;
   MessageIds: string;
