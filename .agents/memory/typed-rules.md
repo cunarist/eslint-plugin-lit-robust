@@ -36,3 +36,9 @@ only with `ensurePrograms`. Snapshots do not watch the disk, so `projects.ts`
 compares modification times per file. A request is a round trip of about 0.5 ms,
 and a new snapshot costs a new checker, 15 to 60 ms, so a saved file without
 questions uses the shared one.
+
+**Without a template.** `no-mismatched-property-type` reads classes, so it calls
+`requestTypes` for a file with reactive properties and no markup.
+
+**Slots and property types.** Both follow `lit-analyzer --strict` on what stays
+silent: an element that documents no slots, and `null` in a property type.

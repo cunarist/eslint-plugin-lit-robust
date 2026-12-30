@@ -80,8 +80,12 @@ export const noUnknownSlotRule: LitRule = {
         }
       }
       return (types) => {
+        // Read once per tag, since each read asks TypeScript about every base class.
+        const documented = new Map<string, Set<string>>();
         for (const { parent, attribute, answer } of slotted) {
-          const slots = documentedSlots(types, parent);
+          const tag = parent.tag ?? "";
+          const slots = documented.get(tag) ?? documentedSlots(types, parent);
+          documented.set(tag, slots);
           if (slots.size === 0) {
             continue;
           }
@@ -90,7 +94,7 @@ export const noUnknownSlotRule: LitRule = {
             context.report({
               loc: rangeLoc(context.sourceCode, attribute.range),
               messageId: "unknownSlot",
-              data: { slot, tag: parent.tag ?? "" },
+              data: { slot, tag },
             });
           }
         }
