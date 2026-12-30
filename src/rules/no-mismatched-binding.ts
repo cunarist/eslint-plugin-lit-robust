@@ -8,11 +8,11 @@ import {
   checkTemplates,
   elementMismatch,
   elementText,
-  elementType,
   eventMismatch,
   type FileTypes,
   type Mismatch,
   mismatchedPart,
+  MISSING_PROPERTY,
   propertyText,
   type Rendered,
   renderedValue,
@@ -20,13 +20,11 @@ import {
   isCustomElement,
   isOpen,
   isWhole,
+  knownType,
   literalText,
   type TemplateBinding,
   type TypedFile,
 } from "#types";
-
-/** The errors for a property the element lacks, which `no-unknown-property` reports. */
-const MISSING_PROPERTY = new Set<number>([2339, 2551]);
 
 /** A binding with what TypeScript was asked about it. */
 interface Asked {
@@ -84,7 +82,10 @@ function askListeners({ ask }: TypedFile, bindings: Asked[]): void {
   }
 }
 
-/** The mismatches TypeScript reports for a value assigned to a property. */
+/**
+ * The mismatches TypeScript reports for a value assigned to a property. One the
+ * element lacks is for `no-unknown-property`.
+ */
 function assignmentMismatches({ problems }: Answer): Mismatch[] {
   return problems
     .filter(({ code, part }) => part === "VALUE" || !MISSING_PROPERTY.has(code))
@@ -165,11 +166,11 @@ function valueMismatches(types: FileTypes, asked: Asked, rendered: Rendered): Mi
 
 /** Whether a binding is on an element whose type says nothing about it. */
 function isOnUnknownElement(types: FileTypes, { kind, element }: TemplateBinding): boolean {
-  if (element === null || (kind !== "PROPERTY" && kind !== "EVENT")) {
-    return false;
-  }
-  const type = elementType(types, element) ?? null;
-  return type === null || (type.flags & types.native.TypeFlags.Any) !== 0;
+  return (
+    element !== null &&
+    (kind === "PROPERTY" || kind === "EVENT") &&
+    knownType(types, element) === null
+  );
 }
 
 /** Why a value cannot be checked in its binding, or `null` when it can. */

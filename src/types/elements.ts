@@ -83,6 +83,12 @@ export function elementText({ tag, namespace }: TemplateElement): string {
 /** A name that can follow a dot. */
 const IDENTIFIER: RegExp = /^[\p{ID_Start}$_][\p{ID_Continue}$]*$/u;
 
+/**
+ * TypeScript's errors for a property that does not exist: without and with a
+ * close name, and for a name that only fits in brackets.
+ */
+export const MISSING_PROPERTY = new Set<number>([2339, 2551, 7053]);
+
 /** An expression of a property of a tag's element type, for a question's `target`. */
 export function propertyText(element: TemplateElement, name: string): string {
   // Only the dot form is an error for a missing property in every project.
